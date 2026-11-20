@@ -1,0 +1,21 @@
+digraph CareContinuity {
+graph [rankdir=TB,bgcolor="white",fontname="Calibri",nodesep=.35,ranksep=.35,pad=.12];
+node [shape=box,style="rounded,filled",fillcolor="#F0F4F7",color="#73899B",fontname="Calibri",fontsize=13,margin=".16,.1"];
+edge [color="#40576A",fontname="Calibri",fontsize=10];
+obs [label="Logs, policies and workflow traces"];
+sec [label="Security investigator"];
+care [label="Clinical workflow analyst"];
+plan [label="Response planner"];
+verify [label="Verification agent
+Independent tests in isolated copy"];
+approve [label="Operator approval
+Plan and state revision checked"];
+broker [label="Restricted action broker"];
+lab [label="Demonstration services
+Post-change checks and audit log"];
+{rank=same;sec;care;}
+obs -> sec;obs -> care;sec -> plan;care -> plan;plan -> verify;
+verify -> plan [label="Failed check",constraint=false];
+verify -> approve [label="Evidence and remaining risks"];
+approve -> broker;broker -> lab;
+}

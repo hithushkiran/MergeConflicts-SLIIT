@@ -1,0 +1,3 @@
+# Proposal-stage scaffold: no runtime dependencies are required for the status entry point.
+# Add and pin actual Python dependencies when implementation begins.
+# The proposal describes planned technologies; this file does not claim a working agent runtime.
