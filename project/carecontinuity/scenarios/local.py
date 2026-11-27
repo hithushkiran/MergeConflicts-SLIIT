@@ -45,7 +45,8 @@ def run(data: dict) -> dict:
             result = request_json(f"http://{env}-gateway:8000{path}", method=method,
                                   payload=data.get("payload"), timeout=240,
                                   headers={"Authorization": "Bearer " + data["credential"],
-                                           "X-Correlation-ID": str(UUID(data["correlation_id"]))})
+                                           "X-Correlation-ID": str(UUID(data["correlation_id"])),
+                                           "X-Operator-Mutation": data.get("capability", "")})
             return {"status": result.status, "body": result.body}
         except HTTPError as error:
             # Only server-owned safe codes; never copy request headers or exception text.

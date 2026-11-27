@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 import socket
+import time
 from concurrent.futures import ThreadPoolExecutor
 from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, build_opener
@@ -230,7 +231,7 @@ def workflow_call(phase: str, environment: str, state: dict | None = None, argum
     return json.loads(result.stdout)
 
 
-def verify_workflow(environment: str) -> None:
+def verify_workflow(environment: str, *, existing_stack: bool = False) -> None:
     policy_path = ROOT / "runtime" / "policies" / environment / "policy.json"
     original = policy_path.read_bytes()
     if json.loads(original) != {"enabled": False, "deny_integration_fhir_put": []}:
@@ -240,22 +241,41 @@ def verify_workflow(environment: str) -> None:
     try:
         state = workflow_call("complete", environment)
         print("PASS: fresh order, duplicate submission/delivery, newer then stale delivery, and exact FHIR/API result read-backs", flush=True)
-        policy_path.write_text(json.dumps({"enabled": True, "deny_integration_fhir_put": ["Observation"]}) + "\n", encoding="utf-8")
+        write_local_policy(environment, policy_path, (json.dumps({"enabled": True, "deny_integration_fhir_put": ["Observation"]}) + "\n").encode())
         state = workflow_call("blocked", environment, state)
         print("PASS: actual integration Observation PUT denied; failed order and pending lab result retained", flush=True)
-        policy_path.write_bytes(original)
+        write_local_policy(environment, policy_path, original)
         state = workflow_call("recover", environment, state)
         print("PASS: restored permission retries the same message and completes; another order persisted pending", flush=True)
         compose("restart", f"{environment}-integration")
-        compose("up", "-d", "--no-build", "--wait", "--wait-timeout", "300")
+        if existing_stack:
+            deadline = time.monotonic() + 40
+            while True:
+                result = subprocess.run([*COMPOSE, "exec", "-T", f"{environment}-integration", "python", "-m", "carecontinuity.runtime", "check"],
+                                        cwd=ROOT, capture_output=True, timeout=15)
+                if result.returncode == 0:
+                    break
+                if time.monotonic() >= deadline:
+                    raise RuntimeError("integration_restart_readiness_timeout")
+                time.sleep(1)
+        else:
+            compose("up", "-d", "--no-build", "--wait", "--wait-timeout", "300")
         state = workflow_call("restart", environment, state)
         workflow_evidence(state, environment)
         print("PASS: pending order/traces survive restart and complete; other environment unchanged", flush=True)
     finally:
-        policy_path.write_bytes(original)
+        write_local_policy(environment, policy_path, original)
         if state:
             report_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     print(f"PASS: {len(state['checks'])} workflow checks; traces and FHIR read-backs saved to runtime/{report_path.name}", flush=True)
+
+
+def write_local_policy(environment: str, path: Path, value: bytes) -> None:
+    from scenario_controller import Controller
+    with Controller(environment) as controller, controller.mutation_guard(advance=True):
+        temporary = path.with_suffix(".tmp")
+        temporary.write_bytes(value)
+        temporary.replace(path)
 
 
 def workflow_evidence(state: dict, environment: str) -> None:
@@ -290,16 +310,44 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=("up", "status", "verify", "verify-state", "verify-auth", "seed-fhir", "verify-fhir",
                                                "submit-order", "process-order", "get-order", "get-report", "verify-workflow",
-                                               "scenario-load", "scenario-status", "scenario-reset", "scenario-evidence", "verify-scenarios", "down"))
+                                               "scenario-load", "scenario-status", "scenario-reset", "scenario-evidence", "verify-scenarios",
+                                               "snapshot-capture", "candidate-prepare", "candidate-status", "verify-snapshot",
+                                               "broker-example", "broker-validate", "broker-execute", "broker-journal", "verify-broker",
+                                               "validation-example", "plan-test", "verify-validation", "backend-integration", "down"))
     parser.add_argument("--environment", choices=ENVIRONMENTS, default="demo", help="FHIR seed/verification environment")
     parser.add_argument("--patient-id", default="cc-b05-patient-1")
     parser.add_argument("--idempotency-key")
     parser.add_argument("--order-id")
     parser.add_argument("--sequence", type=int)
     parser.add_argument("--fixture", choices=("dev01", "dev02", "dev03"))
+    parser.add_argument("--snapshot-id")
+    parser.add_argument("--expected-revision", type=int)
+    parser.add_argument("--plan-file")
+    parser.add_argument("--kind", choices=("recovery", "partial", "retry-only", "containment-only"), default="recovery")
+    parser.add_argument("--output")
+    parser.add_argument("--run-id")
+    parser.add_argument("--no-build", action="store_true", help="Reuse the installed Compose Python image")
     args = parser.parse_args()
     operation = args.operation
-    if operation.startswith("scenario-") or operation == "verify-scenarios":
+    if operation in {"validation-example", "plan-test", "verify-validation", "backend-integration"}:
+        from validation import main as validation_main
+        try:
+            validation_main(operation, args.environment, args.plan_file, args.snapshot_id, args.kind, args.output)
+        except RuntimeError as error:
+            raise SystemExit(str(error)) from None
+    elif operation.startswith("broker-") or operation == "verify-broker":
+        from broker import main as broker_main
+        try:
+            broker_main(operation, args.environment, args.plan_file, args.kind, args.output, args.run_id)
+        except RuntimeError as error:
+            raise SystemExit(str(error)) from None
+    elif operation in {"snapshot-capture", "candidate-prepare", "candidate-status", "verify-snapshot"}:
+        from snapshot_controller import main as snapshot_main
+        try:
+            snapshot_main(operation, args.environment, args.snapshot_id, args.expected_revision)
+        except RuntimeError as error:
+            raise SystemExit(str(error)) from None
+    elif operation.startswith("scenario-") or operation == "verify-scenarios":
         from scenario_controller import main as scenario_main
         try:
             scenario_main(operation, args.environment, args.fixture)
@@ -316,7 +364,8 @@ def main() -> None:
                     port_probe.bind(("127.0.0.1", 8000))
             except OSError as error:
                 raise SystemExit("Port 8000 is occupied. Stop the local backend before starting Compose.") from error
-        compose("build", "control")
+        if not args.no_build:
+            compose("build", "control")
         compose("up", "-d", "--no-build", "--wait", "--wait-timeout", "300")
     elif operation == "status":
         compose("ps")

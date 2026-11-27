@@ -1,6 +1,7 @@
 """Persisted integration dispatch, lab outbox and sequenced FHIR publication."""
 
 from copy import deepcopy
+import json
 from pathlib import Path
 import sqlite3
 from urllib.error import HTTPError
@@ -17,9 +18,24 @@ from carecontinuity.hospital.contracts import (
 )
 from carecontinuity.http import request_json
 from carecontinuity.storage.workflow import WorkflowStore
+from carecontinuity.broker.controls import read_controls
+from carecontinuity.scenarios.mutation import operator_capability
 
 SYSTEM = "https://carecontinuity.local/workflow"
 TAG = {"system": SYSTEM, "code": "lab-v1"}
+
+
+def workflow_logical(resource: dict, order: Order) -> dict:
+    value = logical(resource)
+    if order.scenario_owner:
+        tags = value.get("meta", {}).get("tag", [])
+        # HAPI retains tags across deletion/recreation of stable IDs. Require the
+        # current owner, but do not treat old owner tags or tag order as clinical
+        # changes. Other metadata and all business fields still compare exactly.
+        value["meta"]["tag"] = sorted([tag for tag in tags if
+            tag.get("system") != "https://carecontinuity.local/scenario-owner" or tag.get("code") == str(order.scenario_owner)],
+            key=lambda tag: json.dumps(tag, sort_keys=True))
+    return value
 
 
 class WorkflowError(Exception):
@@ -42,7 +58,8 @@ class GatewayClient:
             raise WorkflowError(400, "unknown_workflow_operation")
         try:
             return request_json(f"http://{self.environment}-gateway:8000{path}", method=method, payload=payload,
-                                timeout=240, headers={"Authorization": f"Bearer {self._credential}", "X-Correlation-ID": self.cid}).body
+                                timeout=240, headers={"Authorization": f"Bearer {self._credential}", "X-Correlation-ID": self.cid,
+                                                      "X-Operator-Mutation": operator_capability.get()}).body
         except HTTPError as error:
             raise WorkflowError(error.code, f"gateway_http_{error.code}") from None
         except (OSError, ValueError):
@@ -82,14 +99,22 @@ def ensure_resource(client: FhirClient, order: Order, resource: dict) -> dict:
     if current is not None:
         if TAG not in current.get("meta", {}).get("tag", []) or {"system": SYSTEM, "value": order.order_id} not in current.get("identifier", []):
             raise WorkflowError(409, "resource_ownership_conflict")
-        if logical(current) == resource:
+        if workflow_logical(current, order) == workflow_logical(resource, order):
             return current
     return client.put(resource, patient_id=order.patient_id)
 
 
 def install_services(app, role: str, environment: str, config: dict, path: Path) -> None:
+    def credential() -> str:
+        controls = read_controls(path)
+        if controls.active_connector == "integration_alt":
+            if not controls.replacement_active or not config.get("replacement"):
+                raise WorkflowError(503, "replacement_not_configured")
+            return config["replacement"]
+        return config["workload"]
+
     def client(cid: str) -> FhirClient:
-        return FhirClient(environment, config["workload"], cid)
+        return FhirClient(environment, credential(), cid)
 
     def get_order(store: WorkflowStore, identifier: str) -> Order:
         order = store.order(identifier)
@@ -140,7 +165,7 @@ def install_services(app, role: str, environment: str, config: dict, path: Path)
                             raise WorkflowError(409, "lab_idempotency_conflict")
                     else:
                         try:
-                            message = deterministic_result(environment, job)
+                            message = deterministic_result(store.identity_environment(job.order_id, environment), job)
                         except ValueError:
                             raise WorkflowError(409, "lab_business_id_mismatch") from None
                         cached = {"message": message.model_dump(mode="json"), "status": "pending", "last_error": None}
@@ -170,7 +195,7 @@ def install_services(app, role: str, environment: str, config: dict, path: Path)
             raise WorkflowError(422, "patient_not_found")
         identifiers = stable_ids(environment, data.idempotency_key)
         with WorkflowStore(path) as store, store._transaction():
-            existing = store.order(identifiers["order_id"])
+            existing = store.order_for_key(str(data.idempotency_key))
             if existing:
                 if any(getattr(existing, key) != value for key, value in data.model_dump().items()):
                     raise WorkflowError(409, "order_idempotency_conflict")
@@ -193,6 +218,11 @@ def install_services(app, role: str, environment: str, config: dict, path: Path)
             with store._transaction():
                 order = get_order(store, order_id)
                 sequence = data.message_sequence or max(1, order.requested_sequence)
+                if data.expected_message_id is not None:
+                    if (read_controls(path).retry_mode != "selected_pending_once" or order.pending_result is None
+                            or order.pending_result.message_id != data.expected_message_id
+                            or order.pending_result.message_sequence != sequence):
+                        raise WorkflowError(409, "selected_pending_message_precondition_failed")
                 order = changed(order, attempts=order.attempts + 1, requested_sequence=max(sequence, order.requested_sequence),
                                 status="processing" if sequence > order.accepted_sequence else order.status)
                 store.save(order)
@@ -202,7 +232,7 @@ def install_services(app, role: str, environment: str, config: dict, path: Path)
                     ensure_resource(client(cid), order, resource_documents(order)[0])
                 job = LabJob(**{key: getattr(order, key) for key in ("patient_id", "idempotency_key", "test_code", "order_id", "result_id")},
                              message_sequence=sequence)
-                dispatched = GatewayClient(environment, config["workload"], cid).call("/lab/process", payload=job.model_dump(mode="json"))
+                dispatched = GatewayClient(environment, credential(), cid).call("/lab/process", payload=job.model_dump(mode="json"))
                 return {"order": get_order(store, order_id).model_dump(mode="json"), "dispatch": dispatched}
             except (FhirError, FhirValidationError, WorkflowError) as error:
                 with store._transaction():
@@ -277,7 +307,8 @@ def install_services(app, role: str, environment: str, config: dict, path: Path)
                 raise WorkflowError(409, "report_not_ready")
             expected = resource_documents(order, order.accepted_result)
             actual = [client(request.state.correlation_id).get(resource["resourceType"], resource["id"]) for resource in expected]
-            if any(value is None or logical(value) != document for value, document in zip(actual, expected)):
+            if any(value is None or workflow_logical(value, order) != workflow_logical(document, order)
+                   for value, document in zip(actual, expected)):
                 raise WorkflowError(409, "saved_result_integrity_mismatch")
             return {"order_id": order_id, "patient_id": order.patient_id, "sequence": order.accepted_sequence,
                     "request": actual[0], "observation": actual[1], "report": actual[2]}

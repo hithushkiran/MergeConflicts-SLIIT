@@ -6,6 +6,7 @@ from urllib.parse import urlencode
 from uuid import uuid4
 
 from carecontinuity.http import request_json
+from carecontinuity.scenarios.mutation import operator_capability
 from carecontinuity.fhir.routes import OWNER_CODE, OWNER_SYSTEM, RESOURCE_TYPES, valid_id
 
 
@@ -54,6 +55,7 @@ class FhirClient:
             return request_json(self._base + path, method=method, payload=payload, headers={
                 "Authorization": f"Bearer {self._credential}", "X-Correlation-ID": self._correlation_id or str(uuid4()),
                 "Cache-Control": "no-cache",
+                "X-Operator-Mutation": operator_capability.get(),
             }).body
         except HTTPError as error:
             raise FhirError(error.code) from None

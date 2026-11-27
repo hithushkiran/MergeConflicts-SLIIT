@@ -23,7 +23,7 @@ from uuid import uuid4
 def hospital_app(role: str, environment: str, identity: str) -> FastAPI:
     config = load_credentials(role, environment)
 
-    def forward(path: str, cid: str, method: str = "GET", payload: dict | None = None, query: str = "") -> JsonResult:
+    def forward(path: str, cid: str, method: str = "GET", payload: dict | None = None, query: str = "", capability: str = "") -> JsonResult:
         workflow = gateway_route(path)
         target, upstream_path = ((workflow.target, workflow.upstream) if workflow else
                                  ("fhir", path) if resource_path(path) else ROUTES[path])
@@ -31,6 +31,8 @@ def hospital_app(role: str, environment: str, identity: str) -> FastAPI:
         headers = {"X-Correlation-ID": cid, "Cache-Control": "no-cache"}
         if target != "fhir":
             headers["Authorization"] = f"Bearer {config['forwarding'][target]}"
+            if capability:
+                headers["X-Operator-Mutation"] = capability
         suffix = "?" + query if query else ""
         return request_json(f"http://{environment}-{target}:{port}{upstream_path}{suffix}",
                             method=method, payload=payload, headers=headers,

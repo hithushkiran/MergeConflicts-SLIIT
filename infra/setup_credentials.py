@@ -46,10 +46,16 @@ def main() -> None:
                 "environment": environment, "forwarding": config["forwarding"][role],
                 "workload": config["workloads"][role],
             }
+            if role == "integration":
+                files[f"{environment}-{role}.json"]["replacement"] = config["workloads"]["integration_alt"]
     for name, config in files.items():
         path = ROOT / name
         if path.exists():
             existing = json.loads(path.read_text(encoding="utf-8"))
+            if name.endswith("-integration.json") and "replacement" not in existing:
+                existing["replacement"] = config["replacement"]
+                if existing == config:
+                    path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
             if name.endswith("-gateway.json"):
                 for alias in ("workstation", "integration_alt"):
                     if alias not in existing["workloads"]:

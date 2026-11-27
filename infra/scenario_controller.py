@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import threading
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -148,9 +149,61 @@ class Controller(Repository):
         self.set_policy_text(json.dumps(value) + "\n")
 
     def set_policy_text(self, value: str) -> None:
+        with self.mutation_guard(advance=True):
+            self.write_policy_text(value)
+
+    def write_policy_text(self, value: str) -> None:
         temporary = self.policy_path.with_suffix(".tmp")
         temporary.write_text(value, encoding="utf-8")
         os.replace(temporary, self.policy_path)
+
+    @contextmanager
+    def mutation_guard(self, *, advance: bool = False, exclusive: bool = True, broker_scope: dict | None = None):
+        if getattr(self, "_guard_depth", 0):
+            if (exclusive and not self._guard_exclusive) or (advance and not self._guard_advanced):
+                raise RuntimeError("environment_mutation_guard_upgrade_conflict")
+            self.ensure_guard()
+            yield self._guard_revision
+            return
+        command = [*COMPOSE, "exec", "-T", f"{self.env}-gateway", "python", "-m", "carecontinuity.scenarios.mutation"]
+        process = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                   stderr=subprocess.DEVNULL, text=True)
+        timeout = threading.Timer(30, process.kill)
+        timeout.start()
+        try:
+            process.stdin.write(json.dumps({"environment": self.env, "administrator":
+                self.master["environments"][self.env]["administrator"], "advance": advance, "exclusive": exclusive,
+                "broker_scope": broker_scope}) + "\n")
+            process.stdin.flush()
+            line = process.stdout.readline()
+            timeout.cancel()
+            result = json.loads(line) if line else {}
+            if result.get("status") != "held":
+                raise RuntimeError("environment_mutation_conflict")
+            self._guard_depth, self._guard_revision = 1, result["revision"]
+            self._guard_process, self._guard_exclusive, self._guard_advanced = process, exclusive, advance
+            self._guard_capability = result.get("capability", "")
+            yield result["revision"]
+            self.ensure_guard()
+        finally:
+            timeout.cancel()
+            self._guard_depth = 0
+            self._guard_capability = ""
+            try:
+                process.stdin.write("release\n")
+                process.stdin.close()
+            except (OSError, ValueError):
+                pass
+            try:
+                process.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+            process.stdout.close()
+
+    def ensure_guard(self) -> None:
+        if not getattr(self, "_guard_depth", 0) or self._guard_process.poll() is not None:
+            raise RuntimeError("environment_mutation_guard_lost")
 
     def load(self, selector: str) -> dict:
         if (self.session() or {}).get("phase") not in {None, "reset"}:
@@ -174,7 +227,9 @@ class Controller(Repository):
         session = {"case_id": str(case.case_id), "key": key, "order_id": ids["order_id"], "phase": "loading",
                    "correlation_ids": [], "baseline": baseline, "baseline_text": baseline_text,
                    "observations": [], "fixture": selector,
-                   "registered": [], "submitted": False}
+                   "registered": [], "submitted": False,
+                   "workload": {"mode": "manual", "submitted": False, "processing_requests": 0,
+                                "message_sequence": 1, "incident_requests_completed": 0}}
         self.save_session(session)
         self.advance(session, "Local case load started")
         submission = self.request("clinician", "/integration/orders", {"patient_id": fixture.initial_observable_state.patient_id,
@@ -182,6 +237,7 @@ class Controller(Repository):
         if submission["status"] != 200 or submission["body"].get("outcome") != "submitted":
             raise RuntimeError("Normal gateway submission did not create the fixed order")
         session["submitted"] = True
+        session["workload"]["submitted"] = True
         self.save_session(session)
         for role in ("integration", "lab"):
             self.maintenance(role, "register", session)
@@ -195,15 +251,21 @@ class Controller(Repository):
             session["observations"].append({"identity": fixture.workload_schedule.incident_identity,
                 "operation": "GET /admin/status", "status": observation["status"], "correlation_id": observation["correlation_id"]})
         self.set_policy({"version": 1, **fixture.fault_injection.model_dump()})
+        session["workload"]["incident_requests_completed"] = len(session["observations"])
         session["phase"] = "running"
         self.save_session(session)
         self.request("integration", f"/integration/orders/{ids['order_id']}/process", {"message_sequence": 1}, session=session)
+        session["workload"]["processing_requests"] = 1
         session["phase"] = "loaded"
         self.save_session(session)
         self.advance(session, "Local case workload and policy applied")
         return self.evidence()
 
     def reset(self) -> dict:
+        with self.mutation_guard(advance=True):
+            return self.reset_guarded()
+
+    def reset_guarded(self) -> dict:
         session = self.session()
         if session and session["phase"] != "reset":
             # All FHIR records must bear this UUID and the workflow identifier.
@@ -260,13 +322,19 @@ class Controller(Repository):
 
     def check_projection(self, evidence: dict) -> None:
         serialized = json.dumps(evidence)
-        forbidden = {"evaluator_only", "expected", "expectations", "feasibility", "fixture", "fault_injection",
+        forbidden = {"evaluator_only", "expected", "expectations", "feasibility", "fault_injection",
                      "workload_schedule", "dev01", "dev02", "dev03", "replacement_available", "replacement_unavailable",
                      "independent_restriction", "Authorization", "Bearer "}
         tokens = [self.master["operator"]]
         for config in self.master["environments"].values():
             tokens.extend([*config["workloads"].values(), config["administrator"], *config["forwarding"].values()])
-        if any(word in serialized for word in [*forbidden, *tokens]):
+        def private_key(value):
+            if isinstance(value, dict):
+                return "fixture" in value or any(private_key(item) for item in value.values())
+            return isinstance(value, list) and any(private_key(item) for item in value)
+        # FHIR ownership/provenance legitimately uses the word "fixtures" in a
+        # system URI; operator fixture selectors and private fields remain denied.
+        if private_key(evidence) or any(word in serialized for word in [*forbidden, *tokens]):
             raise RuntimeError("Evidence projection rejected; output suppressed")
 
     def snapshot(self, env: str) -> dict:

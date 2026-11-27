@@ -15,6 +15,9 @@ from starlette.concurrency import run_in_threadpool
 from carecontinuity.fhir.routes import MAX_BODY, permitted, resource_path, valid_query
 from carecontinuity.hospital.routes import gateway_route, target_route
 from carecontinuity.hospital.policy import integration_write_denied, scenario_policy
+from carecontinuity.scenarios.mutation import guard
+from carecontinuity.scenarios.mutation import authorized_lease, revision, operator_capability
+from carecontinuity.broker.controls import route_scopes
 
 
 ROUTES = {
@@ -56,6 +59,8 @@ def load_credentials(role: str, environment: str | None = None) -> dict:
             if config["environment"] != environment:
                 raise ValueError()
             tokens = [config["forwarding"], config["workload"]]
+            if role == "integration" and config.get("replacement"):
+                tokens.append(config["replacement"])
         if not all(isinstance(token, str) and re.fullmatch(r"[A-Za-z0-9_-]{43}", token) for token in tokens):
             raise ValueError()
         if len(tokens) != len(set(tokens)):
@@ -178,6 +183,12 @@ def install_hospital_policy(app, role: str, environment: str, config: dict, forw
                 if not ((method, path) in PERMISSIONS[alias] or (fhir and permitted(effective_alias, method, fhir[1]))
                         or (workflow and workflow.method == method and effective_alias in workflow.aliases)):
                     return deny(403, "insufficient_scope")
+                if fhir and method == "PUT" and alias == "integration_alt":
+                    try:
+                        if f"/fhir/{fhir[0]}/{{id}}" not in route_scopes():
+                            return deny(403, "replacement_scope_not_granted")
+                    except ValueError:
+                        return deny(503, "policy_configuration_unavailable")
                 payload = None
                 if accepts_body:
                     if request.headers.get("content-type", "").split(";")[0] != "application/fhir+json":
@@ -198,9 +209,20 @@ def install_hospital_policy(app, role: str, environment: str, config: dict, forw
                     except ValueError:
                         return deny(503, "policy_configuration_unavailable")
                 try:
-                    upstream = await run_in_threadpool(
-                        forward, path, cid, method, payload, request.scope.get("query_string", b"").decode("ascii"),
-                    )
+                    def guarded_forward():
+                        capability = request.headers.get("x-operator-mutation", "")
+                        leased = authorized_lease(capability, cid, path, method, environment, payload)
+                        arguments = (path, cid, method, payload, request.scope.get("query_string", b"").decode("ascii"))
+                        if method in {"POST", "PUT", "PATCH", "DELETE"}:
+                            if leased:
+                                revision(advance=True)
+                                return forward(*arguments, capability=capability)
+                            with guard(exclusive=False, advance=True):
+                                return forward(*arguments)
+                        return forward(*arguments)
+                    upstream = await run_in_threadpool(guarded_forward)
+                except RuntimeError:
+                    return deny(409, "environment_mutation_conflict")
                 except HTTPError as error:
                     if fhir and error.code in {400, 404, 409, 410, 412, 422}:
                         return deny(error.code, "resource_not_found" if error.code in {404, 410} else "fhir_request_rejected")
@@ -217,7 +239,11 @@ def install_hospital_policy(app, role: str, environment: str, config: dict, forw
             if not ((path == "/service/health" and method == "GET") or target_workflow):
                 return deny(403, "operation_not_enabled")
             decision(environment, alias, operation, "verified_forwarding", cid, True, role)
-            response = await call_next(request)
+            context = operator_capability.set(request.headers.get("x-operator-mutation", ""))
+            try:
+                response = await call_next(request)
+            finally:
+                operator_capability.reset(context)
         response.headers["X-Correlation-ID"] = cid
         return response
 

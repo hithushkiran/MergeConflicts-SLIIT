@@ -44,6 +44,15 @@ class WorkflowStore(Repository):
             (order.order_id, str(order.idempotency_key), order.model_dump_json()),
         )
 
+    def order_for_key(self, key: str) -> Order | None:
+        row = self._connection.execute("SELECT record FROM workflow_orders WHERE idempotency_key=?", (key,)).fetchone()
+        return Order.model_validate_json(row[0]) if row else None
+
+    def identity_environment(self, order_id: str, environment: str) -> str:
+        exists = self._connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='prepared_orders'").fetchone()
+        row = self._connection.execute("SELECT source_environment FROM prepared_orders WHERE order_id=?", (order_id,)).fetchone() if exists else None
+        return row[0] if row else environment
+
     def trace(self, order_id: str, cid: str, operation: str, **details) -> None:
         event = {"timestamp": timestamp(), "correlation_id": cid, "operation": operation, **details}
         self._connection.execute("INSERT INTO workflow_traces(order_id,record) VALUES (?,?)", (order_id, json.dumps(event)))

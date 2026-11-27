@@ -196,6 +196,109 @@ python infra/stack.py down
 
 `verify-scenarios` finishes with scenario-owned state cleared and baseline policy restored. It compares business state across resets, distinct actual effects, revision increments, candidate state and the evidence projection. Its operator report is ignored `runtime/scenarios/block07-verification-demo.json`; each nested `evidence` object is the factual projection returned by `scenario-evidence`. Evaluator expectations live only under host-side `evaluation/development/`, outside the image and evidence. `runtime/scenarios/controller.sqlite3` stores cases, revisioned events and private ownership manifests independently of hospital volumes and future checkpoints. The existing local Vite startup/proxy remains unchanged.
 
+## Block 08 capture and candidate preparation
+
+With the virtual environment active and the stack running, load a pending demo case if none is active:
+
+```bash
+python infra/stack.py scenario-load --environment demo --fixture dev02
+python infra/stack.py scenario-status --environment demo
+```
+
+Use the returned revision in the capture command, then use its snapshot UUID for preparation:
+
+```bash
+python infra/stack.py snapshot-capture --environment demo --expected-revision N
+python infra/stack.py candidate-prepare --environment demo --snapshot-id SNAPSHOT_UUID
+python infra/stack.py candidate-status --environment demo --snapshot-id SNAPSHOT_UUID
+```
+
+Replace `N` and `SNAPSHOT_UUID` with the actual returned values. All commands authenticate the local operator. The source must be a fully loaded demo scenario. The versioned, hashed JSON file under ignored `runtime/snapshots/` contains only that case's linked app-owned FHIR records, persisted order and lab outbox, sequences/counters, workload position, permission aliases, availability and fault settings. Candidate keeps its own credentials and the source's logical business IDs. Unrelated records and credentials are excluded.
+
+`candidate-prepare` can be repeated before every future plan attempt. It restores the pending order and message, not just service settings. Cleanup checks exact ownership and only replaces the prepared case scope and its referenced app-owned patient. Append-only traces, FHIR history and unrelated candidate state remain. Preparation is marked ready only after real read-backs match the captured business state. `candidate-status` checks source freshness and candidate state again; any intervening source mutation requires a new capture. A candidate mutation invalidates its prior readiness until re-preparation.
+
+Gateway writes share a Linux volume mutation guard for the entire forwarded workflow. Capture/preparation, scenario reset and supported policy edits take its exclusive side. Conflicts fail explicitly, without waiting for a busy workflow. Readiness stays available. The host and Docker administrator remain trusted; direct container/SQL/file edits outside these commands are not supported concurrent mutations. Snapshot state and revision checks also reject stale or incomplete inputs.
+
+Run the focused real-stack check:
+
+```bash
+python infra/stack.py verify-snapshot --environment demo
+```
+
+It loads `dev02` when demo is idle/reset, proves its pending order/message survives the copy, checks the same denied-write behavior, completes that queued result only in candidate using a local test fault change, then prepares candidate again and verifies the original pending baseline returns. It also checks stale, incomplete, hash-mismatched and conflicting requests. It leaves the demo case and copied candidate pending baseline available. Report: ignored `runtime/snapshots/block08-verification.json`. No action broker or plan execution is implemented. Stop with `python infra/stack.py down` to retain volumes and snapshot files.
+
+## Block 09 candidate action broker
+
+With the existing virtual environment active and Docker Desktop running:
+
+```bash
+python infra/setup_credentials.py
+python infra/stack.py up
+python infra/stack.py verify-broker --environment candidate
+```
+
+The focused check captures the loaded demo pending-delivery scenario (or loads dev02 when idle), prepares candidate, validates/previews and executes an ordered recovery plan, repeats it without additional effects, checks invalid/stale/demo requests, exercises a real second-action failure and reconciles a deliberately lost setter outcome. It leaves a fresh pending candidate baseline and saves the report plus durable journals under ignored runtime storage. This release tightens replacement writes; take a fresh Block 08 snapshot after updating instead of using a snapshot with the old permission inventory.
+
+For a manual plan, first capture and prepare a current snapshot using the Block 08 commands. Then generate a fully populated typed example bound to that exact preparation, inspect the diff and execute:
+
+```bash
+python infra/stack.py broker-example --environment candidate --kind recovery --output runtime/broker/manual-recovery-plan.json
+python infra/stack.py broker-validate --environment candidate --plan-file runtime/broker/manual-recovery-plan.json
+python infra/stack.py broker-execute --environment candidate --plan-file runtime/broker/manual-recovery-plan.json
+```
+
+Example output must be a new `.json` file under `runtime/`; existing files are not overwritten. `broker-validate` previews the ordered changes and registers the immutable plan ID/revision/hash. It validates inventory, exact scopes, preconditions and preparation/state bindings. It does not certify clinical workflow success. `broker-execute` repeats these checks before persisting any action intent. Changing a plan requires a new revision and recomputed hash; generating a new example gives a new plan ID. A new plan attempt needs fresh candidate preparation. Repeat the same execute command to reuse its recorded result, or reconcile a running intent before any further action.
+
+The allowlist is restrict workstation/primary integration, activate the preconfigured alternate, grant one of three exact alternate PUT scopes (ServiceRequest, Observation or DiagnosticReport), switch integration to that alternate, configure selected-message-once retry, and replay one specified pending message. Targets, paths and arguments are typed. Credentials are resolved locally; no shell, arbitrary URL, clinical-value edit, wildcard grant, assertion override, primary unrestriction or generic rollback operation exists. The integration credential file gains only the already-existing environment-specific alternate credential, without rotating values.
+
+The executor remains candidate-only. Any `--environment demo` invocation is refused before actions, including cached requests. No approval context is accepted until a later block implements one. Independent verification, validation certificates, approvals and agent tooling are deferred.
+
+For the partial-failure example, prepare candidate again, then use `--kind partial` with a new output filename. Action 1 enables selected-message retry; action 2 makes an actual replay under the retained Observation-write denial and fails; action 3 does not start. The journal shows exact before/after changes and retained pending work. It stops rather than undoing containment or blindly retrying.
+
+Use the returned run UUID to retrieve the immutable plan and journal:
+
+```bash
+python infra/stack.py broker-journal --environment candidate --run-id RUN_UUID
+python infra/stack.py down
+```
+
+If execution was interrupted before it printed a run UUID, retrieve the same record with `broker-journal --environment candidate --plan-file runtime/broker/manual-recovery-plan.json`.
+
+Intent commits before each operation. Outcome records include shared ExecutionJournal fields, a preparation/plan/action idempotency binding, correlation and evidence IDs, full scoped observations and a structured change list. Completed/failed requests reuse their history. An uncertain setter is reconciled by exact read-back; an unresolved effect is marked interrupted and stops. Journal evidence is append-only in `runtime/scenarios/controller.sqlite3`; the safe smoke report is `runtime/broker/block09-verification.json`. Re-preparation resets broker-owned connector/retry/scope state but preserves the journal and unrelated data.
+
+## Block 10 independent manual plan tests
+
+Reuse the installed Compose images with one startup, with the existing virtual environment active:
+
+```bash
+python infra/stack.py up --no-build
+python infra/stack.py verify-validation --environment candidate
+python infra/stack.py backend-integration --environment candidate
+```
+
+The focused check requires an already-loaded demo scenario and writes only candidate workload data. It checks a compliant plan, containment that breaks the required lab pathway, persisted incorrect synthetic result data, and a rejected excessive scope. The subsequent integration command runs the existing repository, authorization, FHIR and workflow checks once in candidate. It reuses the same stack/images and restarts only candidate integration for the existing pending-work persistence check.
+
+For a manual test, capture a current snapshot using Block 08, then create a portable typed plan and test it:
+
+```bash
+python infra/stack.py validation-example --environment candidate --snapshot-id SNAPSHOT_UUID --kind recovery --output runtime/validation/my-manual-plan.json
+python infra/stack.py plan-test --environment candidate --plan-file runtime/validation/my-manual-plan.json
+```
+
+Use a new output filename. `--kind containment-only` generates the development negative case. `plan-test` always cleans only prior verifier-owned probe records, prepares a fresh candidate, binds the exact manual intent to that preparation, applies it through the broker and runs fixed independent checks. The portable plan uses shared Action/Plan records and a stable intent hash. The compiled broker attempt has a preparation-specific plan ID/hash; the report/certificate retain both hashes, so re-testing never silently changes the operator's original intent.
+
+The verifier uses ordinary synthetic identities, submits a new authorized order, reads the report and live FHIR resources, independently calculates the expected value, and checks patient/order links, units, duplicate submission/delivery, newer then stale results, audit facts and exact scope limits. It reports containment, continuity and integrity separately. **CC-SYNTH-HGB is mandatory**; callers cannot make it optional or omit checks. Health or broker success alone cannot produce a certificate.
+
+A certificate is stored only when every mandatory check passes. It binds the source snapshot/hash/revision, manual plan ID/revision/hash, exact bound broker plan/hash/run, preparation, policy version/hash, evaluated candidate application/runtime revisions, state hash and evidence/check hash. Certificates are historical validation records, not approval or authority to execute in demo. Re-preparation or later candidate writes change the binding; Block 11 must check freshness before any approval. No human approval or demo execution is implemented here.
+
+Reports are ignored `runtime/validation/<evaluation_uuid>.json`; focused/integration summaries are `block10-focused.json` and `block10-integration.json`. Reports and certificates are append-only in the existing host SQLite store. New probe orders are tagged with a neutral evaluation UUID before processing; cleanup deletes only those exact owned order/outbox/FHIR records and preserves patients, unrelated records, audit traces and FHIR history. The controlled incorrect-result fixture is available only to the focused verification code, not to a plan or public command option.
+
+Stop without removing volumes:
+
+```bash
+python infra/stack.py down
+```
+
 ## Verify Block 01
 
 With both services running, from a third Git Bash terminal:

@@ -29,6 +29,7 @@ class SubmitOrder(Input):
 
 class ProcessOrder(Input):
     message_sequence: Sequence | None = None
+    expected_message_id: Identifier | None = None
 
 
 class LabJob(SubmitOrder):

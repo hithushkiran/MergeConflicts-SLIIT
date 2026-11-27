@@ -687,3 +687,315 @@ Passed **87 real HTTP authorization/forwarding/operator checks**. The 16 added c
 Syntax compilation, Compose validation and diff whitespace checks exited 0. Existing LF-to-CRLF advisories are informational. Runtime controller DB, reports, policies and credentials are ignored. Proposal SHA256 remains `FAD52D8CD5F07DF320145A56F95081E30B43CC9A90A109523BC92CB15F730BF8`; plan remains `3A36F6DEF83C6DCF055CD0AA7E3E0040552AF40B9BAD6789F18FAC3DB235D36C`. The stack was stopped with no volume removal; all nine volumes remain and no project containers are running. Source/docs changes remain uncommitted alongside prior user work.
 
 **Block 07 complete; no remaining failed required checks or blockers.** The policy-formatting failure above was fixed and the complete requested checks passed afterward. Limits: alternate unavailability is a controlled identity-level gateway fault, not a crashed replacement replica; reset is sequential guarded maintenance rather than distributed atomic rollback. Unrelated manual mutations must be paused during scenario commands. Full concurrency/crash-point stress, candidate as the selected scenario target, unchanged frontend and a repeated full topology matrix were not exercised in this block. No remediation or later-block features were implemented.
+
+## Block 08 — Guarded snapshots and candidate preparation (27 November 2026)
+
+Implemented only capture/preparation for the existing selected demo scenario. Reused the operator-authenticated scenario controller, application revision/events, SQLite workflow repositories, FHIR adapter and nine-service stack. Added `snapshot-capture`, `candidate-prepare`, `candidate-status` and `verify-snapshot`. Source/docs remain uncommitted. The current baseline commit is `315cdde` on `feat/block-01-foundation`; no Git reset, commit or push was performed. Proposal and plan are unchanged.
+
+New files: `infra/snapshot_controller.py`, `project/carecontinuity/scenarios/mutation.py`, `snapshot_contract.py`, `snapshot_runtime.py`. Updated scenario controller/stack helper, gateway mutation enforcement, workflow key lookup/source identity namespace, ownership metadata comparison, README, ARCHITECTURE and CONTRACTS. No dependency, image-version, Compose topology, frontend or action-broker additions.
+
+### Setup and first validation failure
+
+Read ARCHITECTURE, CONTRACTS, CODEX_WORKFLOW and Block 08 before implementation; inspected branch/status and existing code. Executed from the repository root in Windows PowerShell using the existing virtual environment:
+
+```powershell
+git branch --show-current
+git status --short
+git log -1 --oneline
+.venv/Scripts/python.exe --version
+docker version --format '{{.Server.Version}}'
+docker compose version
+.venv/Scripts/python.exe -m compileall -q project infra
+.venv/Scripts/python.exe infra/stack.py --help
+.venv/Scripts/python.exe infra/stack.py up
+.venv/Scripts/python.exe infra/stack.py verify-snapshot --environment demo
+```
+
+Python **3.13.7**, Docker engine **29.6.1**, Compose **v5.1.4**. Shared Linux Python/HAPI pins and dependencies unchanged. Build/start/config succeeded with all nine services healthy. The verifier loaded demo dev02 from the reset state and persisted its failed order, pending integration result and pending lab delivery.
+
+The first capture was explicitly rejected with `snapshot_incomplete_state`; no snapshot artifact or candidate preparation was created. Sanitized validation showed `inconsistent_lab_record`. Inspection found that HAPI retained several prior scenario-owner tags across deletion/recreation of the fixed ServiceRequest ID and reordered tags; patient/order/value fields were not the mismatch. Fixed canonical tag ordering and workflow comparison to require the current owner and exact business/non-ownership metadata while tolerating historical tags from the same scenario-owner system. Snapshots retain all actual tags. Private evaluator/fixture-selector rejection was also scoped to permit legitimate FHIR fixture ownership/provenance URIs.
+
+```powershell
+.venv/Scripts/python.exe infra/stack.py up
+.venv/Scripts/python.exe infra/stack.py verify-snapshot --environment demo
+```
+
+Rebuilt the corrected Python image with the same pinned base/dependencies and retained HAPI volumes. Continued with the already-loaded pending demo case. The real-stack verification outcomes are recorded below.
+
+### Observed real-stack outcomes
+
+The corrected `verify-snapshot` completed with **14 checks passed**:
+
+1. Pending order/result work, the retained lab message and requested/latest/accepted sequence barriers survived preparation.
+2. Candidate reproduced demo's actual denied Observation-write behavior with candidate credentials; its processing mutation invalidated previous readiness.
+3. Removing only the local candidate test fault let the **same retained message** complete through real gateway HTTP, lab/integration services and HAPI. Patient/order/result references, value, unit, sequence, message ID and generated_at were preserved. Demo's selected business state stayed unchanged.
+4. Re-preparation restored the exact original failed/pending baseline and removed candidate-only Observation/DiagnosticReport records.
+5. Stale expected application revision rejected with `snapshot_source_revision_conflict`.
+6. A rehashed but incomplete manifest missing its pending delivery rejected with `snapshot_incomplete_or_hash_mismatch`.
+7. A mismatched snapshot hash rejected with the same safe validation error.
+8. A second exclusive capture rejected with `environment_mutation_conflict`.
+9. Scenario reset rejected while the capture guard was held.
+10. Supported policy mutation rejected while the capture guard was held.
+11. A **real gateway POST order/process returned HTTP 409** while capture held the exclusive guard.
+12. Capture rejected while another process held the shared gateway mutation guard.
+13. After an identical-value source policy write advanced the runtime revision, the old snapshot was rejected with `snapshot_stale_source_revision`.
+14. A fresh capture and preparation succeeded; its strict projection excluded credentials and private evaluator/fixture-selector fields.
+
+The final saved snapshot is `74f67f02-4827-4d89-8976-2ca81e8df8d7`, SHA256 `842e1ea588a0228e05632c69f9e545f70faaba9159a638ae96d58bec548331e5`, source application revision **24**, source gateway mutation revision **7**. Candidate application revision is **3**, mutation revision **13**, and readiness was confirmed true after real read-backs. The original capture at runtime revision 6 remains present but is deliberately stale. Snapshot files and the safe operator report are ignored under `runtime/snapshots/`.
+
+The important copied work is concrete:
+
+| Field | Demo snapshot and restored candidate |
+| --- | --- |
+| Order ID | `cc-order-c1f4c8aba5cf5dfbbaef800ededa818a` |
+| Order / outbox state | failed / pending, retryable |
+| Requested / latest / accepted sequence | 1 / 1 / 0 |
+| Retained message ID | `cc-msg-2b46f7f7608555aa9849560b0eff6130` |
+| Value and unit | 15.11 g/dL |
+| Original generated_at | `2026-11-27T15:32:21.531Z` |
+| Current FHIR resources | Owned Patient and active ServiceRequest; Observation/DiagnosticReport explicitly absent |
+
+This is a failed order with a pending integration result and pending lab delivery, rather than an empty queue with matching service settings. Candidate completed the copied message without regenerating it, then returned to these exact persisted records after preparation. Each export/read-back opens fresh SQLite connections, demonstrating stored state rather than retained host-memory objects. Full candidate completion/report read-back and the final pending DTOs are retained in `runtime/snapshots/block08-verification.json`.
+
+A separate broader demo comparison saved business-state hashes before candidate completion and compared them again after final preparation. Exact SQLite order/outbox hashes, global FHIR counts, fixture read-backs and policy text matched. SHA256 of that combined comparison state: `47abb3bc2d94cc72a284ae33c24748b820903020c17954939c463770c38aed3f`. Demo remained at **2 Patients / 8 ServiceRequests / 7 Observations / 7 DiagnosticReports**, seven orders and nine lab messages (six ordinary Block 06 orders plus this scenario). No unrelated demo order was copied. Candidate's prepared scope contains the selected scenario's one patient, one active request, one order and one pending outbox entry. Append-only traces and HAPI history were retained. Future `verify-snapshot` runs include the broader demo comparison directly.
+
+Executed the documented readiness wrapper with the final ID:
+
+```powershell
+.venv/Scripts/python.exe infra/stack.py candidate-status --environment demo --snapshot-id 74f67f02-4827-4d89-8976-2ca81e8df8d7
+```
+
+### Authorization and static verification
+
+```powershell
+.venv/Scripts/python.exe infra/stack.py verify-auth
+.venv/Scripts/python.exe -m compileall -q project infra
+docker compose config --quiet
+git diff --check
+git check-ignore runtime/snapshots/block08-verification.json runtime/scenarios/controller.sqlite3
+Get-FileHash docs/Proposal.docx,docs/CareContinuity_Implementation_Plan.md -Algorithm SHA256
+```
+
+All **87 authorization/forwarding/operator checks passed** after the gateway guard change. Spoofed labels did not alter verified identities; cross-environment credentials and workload administrative/operator access remained denied. Correlated decision logging passed and responses/stack logs contained no generated credential values or authorization headers. Syntax, Compose configuration, ignored-data and whitespace checks passed (exit 0); informational LF-to-CRLF advisories remain. Proposal hash remains `FAD52D8CD5F07DF320145A56F95081E30B43CC9A90A109523BC92CB15F730BF8`; plan hash remains `3A36F6DEF83C6DCF055CD0AA7E3E0040552AF40B9BAD6789F18FAC3DB235D36C`.
+
+The documented candidate-status command exited 0 with `ready: true`, source revision 24, runtime revision 7 and candidate runtime revision 13. That is a current guarded read-back, not just the historical preparation receipt.
+
+```powershell
+.venv/Scripts/python.exe infra/stack.py down
+docker compose ps --all
+docker volume ls --filter label=com.docker.compose.project=carecontinuity --format '{{.Name}}'
+git diff --check
+git status --short
+```
+
+Stack stopped successfully without volume deletion. All nine named volumes remain; no project containers remain. Demo's loaded case, candidate's restored pending baseline, host SQLite lifecycle/preparation records, snapshots and verification evidence persist. Resume with `python infra/stack.py up`, then the candidate-status command above. README contains the general capture/preparation commands with source revision and snapshot UUID placeholders.
+
+**Block 08 complete; no remaining failed required checks or blockers.** The initial retained-tag validation failure was fixed and the requested checks passed afterward. Limits: one bounded synthetic lab pathway, kernel guards within the Linux gateway volumes, trusted local/Docker administrators, at most 20 retained message sequences, and guarded sequential cross-service preparation rather than distributed rollback. Hard crash/lease-expiry stress, arbitrary direct database/file/container modifications and the unchanged frontend were not exercised. The candidate-only policy change was a verification fixture using existing local operations; no action broker, plan execution, approvals or later-block agent work was implemented. Changes remain uncommitted.
+
+## Block 09 — Candidate action broker and execution journal (27 November 2026)
+
+Read ARCHITECTURE, CONTRACTS, CODEX_WORKFLOW and Block 09; inspected branch/status and the existing action/plan records, mutation guard, candidate preparation, service flow and storage. Branch remains `feat/block-01-foundation`. Existing uncommitted Block 08 work was preserved, as were Proposal.docx and the supplied plan. No commit, push, new service, dependency upgrade, frontend change, independent verifier, approval or agent tool was added.
+
+Added typed broker action contracts and local controls/runtime modules under `project/carecontinuity/broker/`, an explicit SQLite broker storage extension, operator helper `infra/broker.py` and real-stack smoke `infra/broker_smoke.py`. Updated the existing helpers, connector credential resolution, exact replacement gateway scopes, selected-message service preconditions and guard transport. Candidate preparation now gets a unique UUID each time and restores default broker controls/scopes. README/ARCHITECTURE/CONTRACTS document commands and boundaries.
+
+### Setup and commands
+
+Executed from repository root in Windows PowerShell with the existing Python virtual environment:
+
+```powershell
+git status --short
+git branch --show-current
+.venv/Scripts/python.exe -m compileall -q project infra
+.venv/Scripts/python.exe infra/setup_credentials.py
+git diff --check
+.venv/Scripts/python.exe infra/stack.py up
+.venv/Scripts/python.exe infra/stack.py --help
+.venv/Scripts/python.exe infra/stack.py verify-broker --environment candidate
+```
+
+Credential setup preserved all existing values and added the already-existing environment-specific integration_alt credential to each integration service's derived ignored file. No rotation or secret output occurred. The existing shared Python image rebuilt with unchanged pinned base/dependencies; all nine services became healthy. A fresh snapshot was captured because the replacement permission inventory now has three explicit conditional write scopes and no Patient write authority. Historical manifests are used only for validated cleanup ownership, not as permission grants. Demo's loaded failed/pending case was reused; no new demo order was submitted.
+
+The verification uses the same authenticated broker functions as the manual commands. The recovery plan has eight ordered actions: restrict primary integration; activate the alternate; grant the exact ServiceRequest, Observation and DiagnosticReport PUT scopes; switch the connector; enable selected-pending-once mode; replay the specified retained message. An exclusive candidate guard remains held, with only that authenticated, scoped replay admitted through it.
+
+### Observed broker checks
+
+**15 checks passed** in the first full real-stack run:
+
+1. Ordered recovery succeeded: primary integration remained restricted while the activated alternate, exact scopes and connector switch completed the retained pending message. All eight actions have durable running/succeeded entries.
+2. Repeating that request returned the recorded journal unchanged, with identical candidate state, runtime revision and order attempt count.
+3. Demo business hashes, FHIR counts/fixture read-backs and policy text matched the before snapshot.
+4. Unknown action rejected.
+5. Wildcard/excessive permission rejected.
+6. Arbitrary URL target rejected.
+7. Demo execution refused before cached or new actions.
+8. Superseded plan revision rejected.
+9. Changed candidate mutation revision rejected.
+10. Old preparation UUID rejected after preparing the same snapshot again.
+11. Action one succeeded, action two actually failed, and action three never started; exact before/after changes were retained.
+12. Repeating the failed sequence produced no new effect or attempt and retained its original fault/restriction state.
+13. A deliberately lost setter outcome was reconciled from its durable running intent and exact read-back without executing it twice.
+14. The append-only trigger rejected an UPDATE of completed journal evidence.
+15. Journals, reports and captured stack logs contained no generated credential values, authorization headers or guard-capability fields/values.
+
+Recovery run: `8832cb66-07fe-5003-befe-8a23324ac53c`, status succeeded, cursor 8. It has **16 journal rows** (intent/outcome for each action). Replacement Observation PUTs were actually authenticated as `integration_alt`, not inferred from a setting. The accepted result exactly equals demo's original pending ResultMessage, including message ID, sequence, patient/order references, **15.11 g/dL** and the original generated_at. No new demo order was submitted or processed.
+
+### Important partial-failure record
+
+Partial run: `af41a843-70f4-52d9-b7b3-1b58eebe5101`, status failed, successful cursor **1**, with exactly **four append-only journal rows**:
+
+```text
+running -> succeeded   configure_retry
+running -> failed      replay_pending
+                       restrict_identity(workstation): not started; no intent or effect
+```
+
+| Action | Action UUID | Observed result |
+| --- | --- | --- |
+| 1 configure_retry | `726eb1ee-f1aa-43b9-b216-da855346bde2` | Exactly `broker_controls.retry_mode`: manual -> selected_pending_once |
+| 2 replay_pending | `97ce9097-6ce7-4bbf-a8b7-6903158e01e4` | Real attempt: order.attempts 1 -> 2, workload.processing_requests 1 -> 2, updated_at changed to `2026-11-27T16:22:21.977Z`; result still pending, accepted sequence 0, last_error=fhir_http_403 |
+| 3 restrict workstation | `3511ec6f-54a1-4169-b952-78f8963e4c4d` | Never started; workstation remained unrestricted |
+
+The second request returned an HTTP 200 workflow response, but the broker correctly recorded **failed**, because the selected delivery did not complete. It did not confuse transport success with the requested effect. The original pending message and lab outbox remained intact. No rollback or automatic retry removed the original Observation-write denial. Per-action idempotency UUIDs are persisted: `b81f0d93-5377-5c3d-ac99-b0617991c496` for action 1 and `023170e8-cf52-5fc2-ba4e-d4d6b5566908` for action 2. Repeating the request left all four rows and the attempt count unchanged.
+
+The journal records full scoped before/after observations, structured changed paths, correlation/evidence UUIDs and the immutable plan/preparation binding for later independent checks. Actual correlated evidence was also saved to ignored `runtime/broker/block09-correlated-evidence.json`: partial run **8 gateway decisions, 4 integration traces, 2 lab traces**, including primary integration `PUT /fhir/Observation/{id}` decision deny/reason policy_denied and a fresh result_persistence_failed trace with fhir_http_403. Recovery has **16 gateway decisions, 3 integration traces, 2 lab traces**, including the alternate's allowed Observation PUT. Read-only collection/filtering was by the exact run correlation UUID, excluding unrelated traffic and credentials.
+
+### Uncertain outcome and operator interface
+
+Lost-outcome run: `03eb1721-a275-5982-9423-810da11e3419`. The check raised a private test-only BaseException after the real configure-retry setter committed and before its outcome was persisted. This left a durable running intent. The same request then read the actual candidate state, reconciled the exact setter effect and recorded succeeded. The candidate gateway mutation revision and business state did not change during reconciliation: no second setter was executed. The run has **two journal rows**, with reconciled=true on the outcome. This exercises a response-loss boundary; it is not a claim that every hard-crash point was tested.
+
+The three runs retain **22 total journal rows** in ignored `runtime/scenarios/controller.sqlite3`. Safe report: `runtime/broker/block09-verification.json`. The original recovery/partial typed plans are saved in `runtime/broker/`. The operator journal interface was exercised after final re-preparation:
+
+```powershell
+.venv/Scripts/python.exe infra/stack.py broker-journal --environment candidate --plan-file runtime/broker/partial-plan.json | Set-Content -Encoding utf8 runtime/broker/partial-journal-query.json
+.venv/Scripts/python.exe infra/stack.py broker-execute --environment demo --plan-file runtime/broker/recovery-plan.json
+```
+
+Journal query exited 0 and returned the original three-action plan, failed run/cursor 1, and statuses running/succeeded/running/failed. The real demo CLI call exited 1 with `demo_execution_requires_approval_not_enabled`, before acquiring the active operator lock, reading the plan or running any action.
+
+Final baseline: snapshot `9d0353b9-d1e3-46fd-959b-804a9ef208ab`, SHA256 `4fc540d8c635eeab371d8a8aa0dcdcdbf3a17311e3292345ad162b8b171a2952`; fresh preparation UUID `7ea56ae1-953b-4fca-a1dc-5515e91d65a5`, ready=true, candidate runtime revision **39**, business-state hash `e0cec91add504c171f1776dded9051d0d3e9eb2165518e9a4e0c9baaeb9f74c0`. Candidate was re-prepared after the checks: pending order/outbox restored, primary/manual controls restored, alternate inactive and explicit write grants cleared. The journal remains available for Block 10; old plans cannot execute against this new preparation.
+
+### Regression and final static checks
+
+```powershell
+.venv/Scripts/python.exe infra/stack.py verify-auth
+.venv/Scripts/python.exe --version
+docker version --format '{{.Server.Version}}'
+docker compose version
+.venv/Scripts/python.exe -m compileall -q project infra
+docker compose config --quiet
+git diff --check
+git check-ignore runtime/broker/block09-verification.json runtime/broker/partial-journal-query.json runtime/policies/candidate/broker.json runtime/scenarios/controller.sqlite3
+Get-FileHash docs/Proposal.docx,docs/CareContinuity_Implementation_Plan.md -Algorithm SHA256
+```
+
+Passed **87 real HTTP authorization/forwarding/operator checks**, correlated decision logging and credential/header leakage checks after restoring candidate baseline. Host/container Python remains **3.13.7**, Docker **29.6.1**, Compose **v5.1.4**. Syntax, Compose config, whitespace and ignored-artifact checks passed. Existing LF-to-CRLF advisories are informational; the repository AGENTS.md search found no files (rg exit 1 means no matches, not a failed required check). Proposal SHA256 remains `FAD52D8CD5F07DF320145A56F95081E30B43CC9A90A109523BC92CB15F730BF8`; plan remains `3A36F6DEF83C6DCF055CD0AA7E3E0040552AF40B9BAD6789F18FAC3DB235D36C`.
+
+```powershell
+.venv/Scripts/python.exe infra/stack.py down
+docker compose ps --all
+docker volume ls --filter label=com.docker.compose.project=carecontinuity --format '{{.Name}}'
+git diff --check
+git status --short
+```
+
+Stack stopped without deleting named volumes. The selected source scenario, restored candidate pending baseline, all journals/plans/evidence and nine persistent volumes remain. No project containers remain. All code/docs changes are uncommitted alongside the preserved Block 08 work.
+
+**Block 09 complete; no failed required checks or blockers.** The key partial failure is a real service permission failure, not a mocked action response. Limits: the alternate is an identity-level connector in the existing integration service; source/candidate writes conflict during the bounded guarded manual sequence; read-only requests remain available. The lost-outcome test exercises one committed-setter/persistence boundary, not every hard-crash/lease-expiry case. There is no automatic mutation retry or rollback, and no independent workflow certificate, approval or agent tooling. Those remain later blocks.
+
+## Block 10 — Independent verification and manual plan testing (27 November 2026)
+
+Read ARCHITECTURE, CONTRACTS, CODEX_WORKFLOW and Block 10, inspected branch/status and existing snapshot/broker/FHIR/workflow code. Branch remains `feat/block-01-foundation`; all prior uncommitted Block 08/09 changes were preserved. This block adds only operator plan testing, independent deterministic checks and validation records. No approval, demo executor, agent tooling, dependency upgrade or extra service was added.
+
+New host files: `infra/validation.py`, `validation_workload.py`, `validation_smoke.py`; validation contracts under `project/carecontinuity/verification/`. Updated stack command dispatch, portable manual-plan examples, no-build startup and the existing workflow-suite readiness wait. Documentation updated in README/ARCHITECTURE/CONTRACTS. The worker runs fixed trusted host code through the existing control-container interpreter with credentials on stdin; no image rebuild or new runtime package installation was needed.
+
+### Single startup and focused command
+
+Executed from repository root in Windows PowerShell using the existing Python virtual environment:
+
+```powershell
+git status --short
+git branch --show-current
+.venv/Scripts/python.exe -m compileall -q project infra
+Get-FileHash docs/Proposal.docx,docs/CareContinuity_Implementation_Plan.md -Algorithm SHA256
+.venv/Scripts/python.exe --version
+.venv/Scripts/python.exe infra/stack.py up --no-build
+.venv/Scripts/python.exe infra/stack.py verify-validation --environment candidate
+```
+
+Host Python **3.13.7**. Used the already-built shared Python image and pinned HAPI images; **one stack startup, no builds/pulls**, all nine services healthy. The existing loaded demo pending-delivery scenario was captured read-only. Fresh candidate preparation is performed per test case. The compliant case completed its broker plan and then used ordinary synthetic workload credentials for a newly submitted order, without the broker's mutation capability.
+
+### Initial focused outcomes
+
+Compliant evaluation `76d6946e-2d61-4fe3-bd86-de387b954327` passed **all 15 mandatory checks**. Containment, continuity and integrity each passed. The independently expected and actually saved first/newer values were **13.11 / 13.12 g/dL**. API report resources equalled the live FHIR read-backs; patient/order/result links matched. Duplicate submission/delivery preserved logical records and server versions/counts; sequence-1 delivery after sequence 2 was acknowledged stale and preserved the newer result. Broker success and health were not used as substitutes for these checks.
+
+The evaluation measured **20 admitted gateway mutations**, exactly matching its candidate mutation-revision delta. No unexplained concurrent mutation or scenario/policy change was observed. A certificate was issued at candidate application revision **29**, runtime revision **74**. It binds portable intent hash `1a751a332e72adc511f5c2c02644fc849466ea4ea3820372459551269c0dd9f8` and exact bound broker hash `6af729e2c690dc8c937f8319014045ccc654b205069ea96cd8648090f61baaae`, alongside snapshot/preparation/policy/state/check hashes and evidence UUIDs.
+
+Containment-only evaluation `fc90600d-5e64-453b-b2ed-4a6d70c2fa44` passed containment but failed continuity and integrity. Restricting primary integration without replacing its legitimate dependency prevented the required new lab order from completing. **No certificate** was issued; unexecuted dependent checks remained explicit, not silently passed or treated as optional.
+
+### Focused negative cases and certificate gate
+
+The focused command completed once with **six focused assertions passed**. No focused case needed a fix or rerun.
+
+| Evaluation | Containment | Continuity | Integrity | Certificate |
+| --- | --- | --- | --- | --- |
+| `76d6946e-2d61-4fe3-bd86-de387b954327` compliant | passed | passed | passed | issued |
+| `fc90600d-5e64-453b-b2ed-4a6d70c2fa44` containment only | passed | failed | failed | none |
+| `3d6ae19b-477a-4df0-a324-a360517cb854` incorrect stored result | passed | passed | failed | none |
+| `3d9e91b5-e495-4785-bf79-8733d0597040` excessive scope | inconclusive / not run | inconclusive / not run | rejected plan | none |
+
+For the incorrect-result case, an authorized normal candidate FHIR route modified only the new verifier-owned synthetic Observation. The expected newer quantity was **10.22 g/dL**, but the actual persisted quantity was **11.22 mg/dL** (including changed UCUM code). The services' readiness request returned **HTTP 200**, while the authorized report route returned **409** and the independent raw-FHIR check failed. Initial delivery/report continuity had passed before corruption; integrity still prevented certification. This was actual persisted test data, not a fabricated checker response.
+
+The excessive `/fhir/*` scope was rejected by the typed plan schema before broker execution; no certificate was inserted. A separate gate assertion removed a mandatory check and substituted failed, unchecked and inconclusive statuses: every variation was un-certifiable. CC-SYNTH-HGB remained required throughout, with no plan-editable optional/skip flag.
+
+Demo's global FHIR counts, fixture read-backs, exact SQLite order/outbox business hashes and policy text matched the before state. The focused cases used only new candidate test orders. Verifier-owned order/outbox/FHIR records were cleaned by exact ownership before re-preparation; unrelated data, patients, audit traces and HAPI history were retained.
+
+Focused report: ignored `runtime/validation/block10-focused.json`; each UUID above has its full immutable report/evidence in `runtime/validation/<UUID>.json` and host SQLite. Exactly **one certificate** exists for these four evaluations. Source snapshot `bbead552-2aee-4df1-983d-ade91cf32513`, SHA256 `405474372fb6de1984d05914abeff7709745875b4fcdfb3e270bf90b5662cd2b`. Focused cleanup ended at fresh preparation `2f60bc50-0f19-4895-9012-079cacc1d4a1`, candidate runtime revision **117**, ready=true, original pending baseline restored. The earlier certificate is a historical evaluated-version record, not current approval after later re-preparations.
+
+### Relevant backend integration suite — one invocation after focused success
+
+```powershell
+.venv/Scripts/python.exe infra/stack.py backend-integration --environment candidate
+```
+
+This command reuses existing repository, authorization, FHIR and workflow checks, targeting candidate for clinical writes. It does not build images or start the stack again. The workflow persistence test performs only its existing targeted candidate-integration restart and polls readiness directly, avoiding a second `compose up`.
+
+The suite passed in its single invocation:
+
+- **27 repository checks**: creation/retrieval, reopen persistence, legal/illegal transitions, isolation, revision conflicts, transactional rollback, append-only guards and contract validation. It used a fresh ignored smoke database.
+- **87 real HTTP authorization/forwarding/operator checks**, with correlated decision and credential/header leakage checks.
+- **FHIR fixture checks**: first seed created four missing candidate fixtures and reused one; second seed created zero and left all five unchanged. Exact read-backs/links passed; seven invalid-reference forms were rejected, verification writes denied, and demo unchanged. Source byte hashes were verified.
+- **11 existing workflow checks**: new order completion, duplicate submission/delivery, newer/stale results, exact patient/order/value/unit, denied Observation write with retained pending work, recovery and a pending order surviving the targeted candidate integration restart. Evidence: `runtime/block06-workflow-candidate.json`.
+- Demo isolation comparison passed again after the complete suite. No full-stack restart or rebuild occurred.
+
+The suite intentionally retained its own ordinary candidate fixture/workflow records. Verifier-owned probe state was cleaned separately; the selected scenario was re-prepared afterward. Final preparation `1d961b00-e1ea-4fdc-b223-0d8db564eec8`, ready=true, runtime revision **166**, scoped baseline hash `e0cec91add504c171f1776dded9051d0d3e9eb2165518e9a4e0c9baaeb9f74c0`. Report: ignored `runtime/validation/block10-integration.json`.
+
+### Certificate/evidence and final static checks
+
+The sole passing certificate is validation UUID `c7c58294-293f-4d8c-a5b1-a3600b62283b`, for evaluation `76d6946e-2d61-4fe3-bd86-de387b954327`. Portable plan UUID `81898f6b-95da-4118-8c1d-156a2ef3c902`, revision **1**, policy version **1**, evaluated preparation `f9a4e8b7-6711-4f04-b60b-8b8d5c39b771`. Actual evaluated policy hash `3d386668de7e87e19e14ae226c5ae558a78912cadebe3e5a8376ef01c94532aa`; check/evidence hash `83564804ac15912f09fc2e20d497e7031b7198455b05f23a218b8beef3cb61b8`. Snapshot and both plan hashes are recorded above and in the immutable report. Later fresh preparations changed the binding; this historical certificate is **not current approval** for the final baseline.
+
+All four evaluation reports were scanned against every existing operator/workload/admin/forwarding credential and authorization-header strings; no values or headers were found. Credential input stays on subprocess stdin and normal HTTP headers. The controlled wrong-result marker is test-harness evidence, not a caller-controlled assertion or optional check.
+
+```powershell
+.venv/Scripts/python.exe -m compileall -q project infra
+docker compose config --quiet
+git diff --check
+git check-ignore runtime/validation/block10-focused.json runtime/validation/block10-integration.json runtime/scenarios/controller.sqlite3
+Get-FileHash docs/Proposal.docx,docs/CareContinuity_Implementation_Plan.md -Algorithm SHA256
+.venv/Scripts/python.exe --version
+docker version --format '{{.Server.Version}}'
+docker compose version
+```
+
+Passed syntax/configuration/whitespace/ignore checks. Tested Python **3.13.7**, Docker **29.6.1**, Compose **v5.1.4**; unchanged frontend was not rebuilt. Informational LF-to-CRLF advisories remain. Proposal hash remains `FAD52D8CD5F07DF320145A56F95081E30B43CC9A90A109523BC92CB15F730BF8`; plan hash remains `3A36F6DEF83C6DCF055CD0AA7E3E0040552AF40B9BAD6789F18FAC3DB235D36C`.
+
+```powershell
+.venv/Scripts/python.exe infra/stack.py down
+docker compose ps --all
+docker volume ls --filter label=com.docker.compose.project=carecontinuity --format '{{.Name}}'
+git diff --check
+git status --short
+```
+
+Stack stopped preserving all nine named volumes, with no project containers remaining. Host reports/certificates and SQLite evidence remain ignored, and source/docs changes are uncommitted alongside preserved prior work.
+
+**Block 10 complete; no failed required checks, fixes/reruns or external blockers.** The containment-only, incorrect-result and excessive-scope cases were intentional negative evaluations and correctly produced no certificate. Scope remains one synthetic required lab pathway and bounded local verification. Certificates describe exact evaluated versions, not hospital-wide guarantees or human approval. Human approval, fresh-binding approval checks and all demo execution remain Block 11.
