@@ -1,0 +1,214 @@
+name: carecontinuity
+
+x-python: &python
+  image: carecontinuity-python:block03
+  platform: linux/amd64
+  pull_policy: never
+  init: true
+  mem_limit: 256m
+  cpus: 0.50
+  healthcheck: &python-health
+    test: ["CMD", "python", "-m", "carecontinuity.runtime", "check"]
+    interval: 10s
+    timeout: 12s
+    start_period: 15s
+    retries: 6
+
+x-hapi: &hapi
+  # Official v8.12.0-2 Linux/amd64 manifest, pinned against tag movement.
+  image: hapiproject/hapi:v8.12.0-2@sha256:88489ad986f38d35ec0e216a0660db42cb55329275efdc5913dfe1d2f2afbe53
+  platform: linux/amd64
+  mem_limit: 1536m
+  cpus: 1.0
+  healthcheck:
+    test: ["CMD", "java", "-cp", "/app", "HealthCheck"]
+    interval: 15s
+    timeout: 10s
+    start_period: 120s
+    retries: 12
+
+x-hapi-env: &hapi-env
+  HAPI_FHIR_FHIR_VERSION: R4
+  SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.h2.Driver
+  HIBERNATE_DIALECT: ca.uhn.fhir.jpa.model.dialect.HapiFhirH2Dialect
+  SPRING_AI_MCP_SERVER_ENABLED: "false"
+  LOGGING_LEVEL_FHIRTEST_ACCESS: "OFF"
+  JAVA_TOOL_OPTIONS: "-Xms128m -Xmx768m -XX:ActiveProcessorCount=2"
+
+services:
+  control:
+    <<: *python
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+    environment:
+      CARECONTINUITY_ROLE: control
+      CARECONTINUITY_IDENTITY: control
+      CARECONTINUITY_DB_PATH: /data/control/application.sqlite3
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [management]
+    volumes: [control-data:/data/control]
+    secrets:
+      - source: control-credentials
+        target: credentials.json
+
+  demo-gateway:
+    <<: *python
+    healthcheck:
+      <<: *python-health
+      start_period: 120s
+    environment:
+      CARECONTINUITY_ROLE: gateway
+      CARECONTINUITY_ENVIRONMENT: demo
+      CARECONTINUITY_IDENTITY: demo:gateway
+      CARECONTINUITY_DB_PATH: /data/demo/gateway.sqlite3
+    networks: [management, demo-integration, demo-lab, demo-fhir]
+    volumes:
+      - demo-gateway-data:/data/demo
+      - type: bind
+        source: ./runtime/policies/demo
+        target: /run/policy
+        read_only: true
+        bind: {create_host_path: false}
+    secrets:
+      - source: demo-gateway-credentials
+        target: credentials.json
+    depends_on:
+      demo-integration: {condition: service_healthy}
+      demo-lab: {condition: service_healthy}
+      demo-fhir: {condition: service_healthy}
+
+  demo-integration:
+    <<: *python
+    environment:
+      CARECONTINUITY_ROLE: integration
+      CARECONTINUITY_ENVIRONMENT: demo
+      CARECONTINUITY_IDENTITY: demo:integration
+      CARECONTINUITY_DB_PATH: /data/demo/integration.sqlite3
+    networks: [demo-integration]
+    volumes: [demo-integration-data:/data/demo]
+    secrets:
+      - source: demo-integration-credentials
+        target: credentials.json
+
+  demo-lab:
+    <<: *python
+    environment:
+      CARECONTINUITY_ROLE: lab
+      CARECONTINUITY_ENVIRONMENT: demo
+      CARECONTINUITY_IDENTITY: demo:lab
+      CARECONTINUITY_DB_PATH: /data/demo/lab.sqlite3
+    networks: [demo-lab]
+    volumes: [demo-lab-data:/data/demo]
+    secrets:
+      - source: demo-lab-credentials
+        target: credentials.json
+
+  demo-fhir:
+    <<: *hapi
+    environment:
+      <<: *hapi-env
+      SPRING_APPLICATION_NAME: carecontinuity-demo-fhir
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/tmp/demo/hapi
+      SPRING_JPA_PROPERTIES_HIBERNATE_SEARCH_BACKEND_DIRECTORY_ROOT: /tmp/demo/lucene
+    # /tmp is writable by HAPI's existing nonroot user; named volume retains H2.
+    volumes: [demo-fhir-data:/tmp]
+    networks: [demo-fhir]
+
+  candidate-gateway:
+    <<: *python
+    healthcheck:
+      <<: *python-health
+      start_period: 120s
+    environment:
+      CARECONTINUITY_ROLE: gateway
+      CARECONTINUITY_ENVIRONMENT: candidate
+      CARECONTINUITY_IDENTITY: candidate:gateway
+      CARECONTINUITY_DB_PATH: /data/candidate/gateway.sqlite3
+    networks: [management, candidate-integration, candidate-lab, candidate-fhir]
+    volumes:
+      - candidate-gateway-data:/data/candidate
+      - type: bind
+        source: ./runtime/policies/candidate
+        target: /run/policy
+        read_only: true
+        bind: {create_host_path: false}
+    secrets:
+      - source: candidate-gateway-credentials
+        target: credentials.json
+    depends_on:
+      candidate-integration: {condition: service_healthy}
+      candidate-lab: {condition: service_healthy}
+      candidate-fhir: {condition: service_healthy}
+
+  candidate-integration:
+    <<: *python
+    environment:
+      CARECONTINUITY_ROLE: integration
+      CARECONTINUITY_ENVIRONMENT: candidate
+      CARECONTINUITY_IDENTITY: candidate:integration
+      CARECONTINUITY_DB_PATH: /data/candidate/integration.sqlite3
+    networks: [candidate-integration]
+    volumes: [candidate-integration-data:/data/candidate]
+    secrets:
+      - source: candidate-integration-credentials
+        target: credentials.json
+
+  candidate-lab:
+    <<: *python
+    environment:
+      CARECONTINUITY_ROLE: lab
+      CARECONTINUITY_ENVIRONMENT: candidate
+      CARECONTINUITY_IDENTITY: candidate:lab
+      CARECONTINUITY_DB_PATH: /data/candidate/lab.sqlite3
+    networks: [candidate-lab]
+    volumes: [candidate-lab-data:/data/candidate]
+    secrets:
+      - source: candidate-lab-credentials
+        target: credentials.json
+
+  candidate-fhir:
+    <<: *hapi
+    environment:
+      <<: *hapi-env
+      SPRING_APPLICATION_NAME: carecontinuity-candidate-fhir
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/tmp/candidate/hapi
+      SPRING_JPA_PROPERTIES_HIBERNATE_SEARCH_BACKEND_DIRECTORY_ROOT: /tmp/candidate/lucene
+    volumes: [candidate-fhir-data:/tmp]
+    networks: [candidate-fhir]
+
+networks:
+  management: {}
+  demo-integration: {internal: true}
+  demo-lab: {internal: true}
+  demo-fhir: {internal: true}
+  candidate-integration: {internal: true}
+  candidate-lab: {internal: true}
+  candidate-fhir: {internal: true}
+
+secrets:
+  control-credentials:
+    file: ./runtime/credentials/control.json
+  demo-gateway-credentials:
+    file: ./runtime/credentials/demo-gateway.json
+  demo-integration-credentials:
+    file: ./runtime/credentials/demo-integration.json
+  demo-lab-credentials:
+    file: ./runtime/credentials/demo-lab.json
+  candidate-gateway-credentials:
+    file: ./runtime/credentials/candidate-gateway.json
+  candidate-integration-credentials:
+    file: ./runtime/credentials/candidate-integration.json
+  candidate-lab-credentials:
+    file: ./runtime/credentials/candidate-lab.json
+
+volumes:
+  control-data: {}
+  demo-gateway-data: {}
+  demo-integration-data: {}
+  demo-lab-data: {}
+  demo-fhir-data: {}
+  candidate-gateway-data: {}
+  candidate-integration-data: {}
+  candidate-lab-data: {}
+  candidate-fhir-data: {}

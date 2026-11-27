@@ -1,0 +1,14 @@
+{
+  "fixture": "block05-v1",
+  "owner_system": "https://carecontinuity.local/fixtures",
+  "patients": [
+    {"source_id": "0bee1bc6-1a91-bcd5-7bc0-02fadc5217d6", "id": "cc-b05-patient-1"},
+    {"source_id": "32576ada-5829-2fd7-63ee-2253bdd5da55", "id": "cc-b05-patient-2"}
+  ],
+  "resources": {
+    "Patient": ["cc-b05-patient-1", "cc-b05-patient-2"],
+    "ServiceRequest": ["cc-b05-request-1"],
+    "Observation": ["cc-b05-observation-1"],
+    "DiagnosticReport": ["cc-b05-report-1"]
+  }
+}

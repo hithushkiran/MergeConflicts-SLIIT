@@ -1,0 +1,25 @@
+{
+  "publisher": "SMART on FHIR",
+  "repository": "https://github.com/smart-on-fhir/sample-bulk-fhir-datasets",
+  "sample_revision": "54fa822575407ffc3255bc1d510749a28c29eb38",
+  "source_url": "https://raw.githubusercontent.com/smart-on-fhir/sample-bulk-fhir-datasets/54fa822575407ffc3255bc1d510749a28c29eb38/Patient.000.ndjson",
+  "source_sha256": "96aea9b620c32435b8f7dcb50f1e23ff234351cbc1d0b513cf29852e31bc089a",
+  "source_patient_count": 11,
+  "dataset_license": "CC0-1.0",
+  "license_declaration_url": "https://github.com/smart-on-fhir/sample-bulk-fhir-datasets/blob/515d8ae663428ffbe8e8932bfeca4c1f65388d24/README.md#license",
+  "selected": [
+    {
+      "source_id": "0bee1bc6-1a91-bcd5-7bc0-02fadc5217d6",
+      "generator_revision": "aa0772f",
+      "person_seed": "859655116537576661",
+      "population_seed": "54321"
+    },
+    {
+      "source_id": "32576ada-5829-2fd7-63ee-2253bdd5da55",
+      "generator_revision": "aa0772f",
+      "person_seed": "3627485510884732887",
+      "population_seed": "54321"
+    }
+  ],
+  "local_changes": "Only selected Patients are imported. IDs are remapped per fixture_manifest.json; ownership tag/identifier added. Lab resources are authored locally, not copied from Synthea."
+}

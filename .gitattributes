@@ -1,0 +1,2 @@
+# Preserve provenance hashes across Windows/Linux checkouts.
+/data/** -text
