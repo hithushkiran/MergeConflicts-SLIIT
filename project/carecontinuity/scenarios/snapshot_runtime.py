@@ -99,12 +99,17 @@ def run(data: dict) -> dict:
         for scope in scopes:
             order = scope.order
             registered = store._connection.execute("SELECT owner,idempotency_key FROM scenario_owned_orders WHERE order_id=?", (order.order_id,)).fetchone()
-            prepared = store._connection.execute("SELECT 1 FROM prepared_orders WHERE order_id=?", (order.order_id,)).fetchone()
+            prepared = store._connection.execute("SELECT source_environment,snapshot_id FROM prepared_orders WHERE order_id=?", (order.order_id,)).fetchone()
             by_key = store.order_for_key(str(order.idempotency_key))
             if by_key and by_key.order_id != order.order_id:
                 raise ValueError("candidate_key_collision")
-            if (store.order(order.order_id) or store.lab_messages(order.order_id) or registered) and (
-                    not prepared or registered != (str(scope.source_case_id), str(order.idempotency_key))):
+            # Re-loading a fixed fixture uses the same logical IDs with a new
+            # case owner. Existing rows must belong to ONE known preparation
+            # scope, not simultaneously to both the old and new case owners.
+            owned = any(known.order.order_id == order.order_id
+                        and registered == (str(known.source_case_id), str(known.order.idempotency_key))
+                        and prepared == (known.source_environment, str(known.snapshot_id)) for known in scopes)
+            if (store.order(order.order_id) or store.lab_messages(order.order_id) or registered) and not owned:
                 raise ValueError("unowned_candidate_sql_collision")
         for scope in scopes:
             identifier = scope.order.order_id

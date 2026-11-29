@@ -1,0 +1,12 @@
+# Focused dashboard checklist
+
+Use synthetic records only. Choose the host API backend explicitly before starting it; both modes use offline model responses. Vite proxies `/api` to localhost:8001 by default. See README Block 17 for startup/authentication.
+
+1. Connect using the local operator-only control.json. Check that the actual backend/model mode is visible. Invalid authentication must show a safe error, without opening operator controls. Reload/disconnect must clear the credential.
+2. With stack selected and an idle baseline, inspect environment/service health. Reset only a selected scenario-owned incident if needed. Submit a new synthetic patient order, process it, and read the completed report. Check the patient/order links, sequence, value/unit, Observation and DiagnosticReport. Do not substitute a simulation result.
+3. With offline explicitly selected, load the shared-integration incident and start a run. Follow queued/running/review events and both findings. Reset/order-write/second-start controls must be disabled while the global mutation lease is held. Open a citation and compare the actual evidence ID/fact. Distinguish declared inventory from observed communications, including failed traffic.
+4. Review the exact plan revision/hash, preconditions, before/after diff, uncertainty/recovery and every mandatory check. Approve separately from resume. Reconnect after reload and check that the server's saved decision is available. Resume and inspect the actual receipt, post-checks and journal. All hospital observations in offline mode must remain labelled simulated.
+5. Start a separate fresh offline case, reject its reviewed revision, and confirm resume is disabled and execution is not authorized. Verify that its timeline/evidence does not retain the previous run's entries. Inspect actual journal/world records when documenting absence of execution.
+6. Download authenticated JSON/CSV exports; inspect evidence IDs, measurements, journal and ordered activity. Check that credential values/headers and private evaluator data are absent.
+
+Keep cancellation, interrupted recovery, API failure and partial execution visible from the server's states; never manufacture a successful recording. Run changes, disconnect and unmount must abort requests and clear polling timers. No automatic mutation retry is permitted. Record the paths actually exercised, backend mode, IDs and pending checks in BUILD_PROGRESS.md. This is a manual acceptance checklist, not a new UI test framework or evaluation campaign.

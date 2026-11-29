@@ -313,7 +313,8 @@ def main() -> None:
                                                "scenario-load", "scenario-status", "scenario-reset", "scenario-evidence", "verify-scenarios",
                                                "snapshot-capture", "candidate-prepare", "candidate-status", "verify-snapshot",
                                                "broker-example", "broker-validate", "broker-execute", "broker-journal", "verify-broker",
-                                               "validation-example", "plan-test", "verify-validation", "backend-integration", "down"))
+                                               "validation-example", "plan-test", "verify-validation", "backend-integration",
+                                               "operator-review", "operator-approve", "operator-reject", "operator-execute", "operator-execution", "verify-approval", "verify-approval-failure", "down"))
     parser.add_argument("--environment", choices=ENVIRONMENTS, default="demo", help="FHIR seed/verification environment")
     parser.add_argument("--patient-id", default="cc-b05-patient-1")
     parser.add_argument("--idempotency-key")
@@ -326,10 +327,21 @@ def main() -> None:
     parser.add_argument("--kind", choices=("recovery", "partial", "retry-only", "containment-only"), default="recovery")
     parser.add_argument("--output")
     parser.add_argument("--run-id")
+    parser.add_argument("--evaluation-id")
+    parser.add_argument("--review-id")
+    parser.add_argument("--approval-id")
     parser.add_argument("--no-build", action="store_true", help="Reuse the installed Compose Python image")
     args = parser.parse_args()
     operation = args.operation
-    if operation in {"validation-example", "plan-test", "verify-validation", "backend-integration"}:
+    if operation.startswith("operator-") or operation in {"verify-approval", "verify-approval-failure"}:
+        from approval import main as approval_main
+        try:
+            if args.environment != "demo":
+                raise RuntimeError("operator_approval_commands_target_demo_only")
+            approval_main(operation, args.evaluation_id, args.review_id, args.approval_id, args.plan_file)
+        except (RuntimeError, ValueError) as error:
+            raise SystemExit(str(error) if isinstance(error, RuntimeError) else "invalid_operator_identifier_or_record") from None
+    elif operation in {"validation-example", "plan-test", "verify-validation", "backend-integration"}:
         from validation import main as validation_main
         try:
             validation_main(operation, args.environment, args.plan_file, args.snapshot_id, args.kind, args.output)

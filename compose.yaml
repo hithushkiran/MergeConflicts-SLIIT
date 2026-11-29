@@ -65,6 +65,8 @@ services:
     networks: [management, demo-integration, demo-lab, demo-fhir]
     volumes:
       - demo-gateway-data:/data/demo
+      - ./project/carecontinuity/scenarios/mutation.py:/app/carecontinuity/scenarios/mutation.py:ro
+      - ./project/carecontinuity/broker/runtime.py:/app/carecontinuity/broker/runtime.py:ro
       - type: bind
         source: ./runtime/policies/demo
         target: /run/policy
@@ -86,7 +88,9 @@ services:
       CARECONTINUITY_IDENTITY: demo:integration
       CARECONTINUITY_DB_PATH: /data/demo/integration.sqlite3
     networks: [demo-integration]
-    volumes: [demo-integration-data:/data/demo]
+    volumes:
+      - demo-integration-data:/data/demo
+      - ./project/carecontinuity/broker/runtime.py:/app/carecontinuity/broker/runtime.py:ro
     secrets:
       - source: demo-integration-credentials
         target: credentials.json
@@ -128,6 +132,8 @@ services:
     networks: [management, candidate-integration, candidate-lab, candidate-fhir]
     volumes:
       - candidate-gateway-data:/data/candidate
+      - ./project/carecontinuity/scenarios/mutation.py:/app/carecontinuity/scenarios/mutation.py:ro
+      - ./project/carecontinuity/broker/runtime.py:/app/carecontinuity/broker/runtime.py:ro
       - type: bind
         source: ./runtime/policies/candidate
         target: /run/policy
@@ -149,7 +155,9 @@ services:
       CARECONTINUITY_IDENTITY: candidate:integration
       CARECONTINUITY_DB_PATH: /data/candidate/integration.sqlite3
     networks: [candidate-integration]
-    volumes: [candidate-integration-data:/data/candidate]
+    volumes:
+      - candidate-integration-data:/data/candidate
+      - ./project/carecontinuity/broker/runtime.py:/app/carecontinuity/broker/runtime.py:ro
     secrets:
       - source: candidate-integration-credentials
         target: credentials.json

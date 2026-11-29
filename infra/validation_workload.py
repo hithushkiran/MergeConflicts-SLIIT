@@ -16,8 +16,8 @@ from carecontinuity.http import request_json
 
 
 def run(data):
-    if data["environment"] != "candidate":
-        raise ValueError("candidate_only")
+    if data["environment"] not in {"candidate", "demo"}:
+        raise ValueError("invalid_environment")
     cid = str(UUID(data["evaluation_id"]))
     credentials = data["credentials"]
     evidence = {"correlation_id": cid}
@@ -26,13 +26,13 @@ def run(data):
         checks[name] = {"status": "passed" if passed else "failed", "details": details}
     def api(alias, path, payload=None, method=None, credential=None):
         try:
-            result = request_json("http://candidate-gateway:8000" + path, method=method or ("POST" if payload is not None else "GET"),
+            result = request_json(f"http://{data['environment']}-gateway:8000" + path, method=method or ("POST" if payload is not None else "GET"),
                 payload=payload, timeout=240, headers={"Authorization": "Bearer " + (credential if credential is not None else credentials[alias]),
                                                      "X-Correlation-ID": cid})
             return {"status": result.status, "body": result.body}
         except HTTPError as error:
             return {"status": error.code, "body": {"error": "gateway_rejected"}}
-    reader = FhirClient("candidate", credentials["verification"], cid)
+    reader = FhirClient(data["environment"], credentials["verification"], cid)
     if data["phase"] == "submit":
         evidence["readiness"] = api("verification", "/health")
         path = "/lab/health" if data["incident_alias"] == "integration" else "/integration/health"
@@ -112,7 +112,7 @@ def run(data):
         # authorized route; the verifier then reads the actual persisted resource.
         corrupted = deepcopy(reader.get("Observation", order["result_id"]))
         corrupted["valueQuantity"].update(value=expected_value(2) + 1, unit="mg/dL", code="mg/dL")
-        FhirClient("candidate", credentials[data["active_alias"]], cid).put(corrupted, patient_id=data["patient_id"])
+        FhirClient(data["environment"], credentials[data["active_alias"]], cid).put(corrupted, patient_id=data["patient_id"])
         evidence["controlled_fixture"] = {"kind": "synthetic_incorrect_result", "resource_id": order["result_id"], "fields": ["value", "unit", "code"]}
     newer_records = current()
     newer_portal = api("clinician", base + "/report")

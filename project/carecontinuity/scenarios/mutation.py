@@ -17,7 +17,7 @@ operator_capability = ContextVar("operator_mutation_capability", default="")
 
 
 def authorized_lease(token: str, cid: str, path: str, method: str, environment: str, payload: dict | None = None) -> bool:
-    if environment != "candidate" or len(token) != 43:
+    if environment not in {"demo", "candidate"} or len(token) != 43:
         return False
     try:
         with sqlite3.connect(database(), timeout=5) as connection:
@@ -95,8 +95,12 @@ def main() -> None:
                     if scope:
                         from carecontinuity.hospital.contracts import Identifier
                         from pydantic import TypeAdapter
-                        if env != "candidate" or str(UUID(scope["correlation_id"])) != scope["correlation_id"]:
+                        if str(UUID(scope["correlation_id"])) != scope["correlation_id"]:
                             raise ValueError()
+                        if env == "demo":
+                            # Only the trusted host approval executor requests this
+                            # administrator-authenticated, short-lived lease.
+                            UUID(scope["approval_id"])
                         for key in ("order_id", "result_id", "report_id"):
                             TypeAdapter(Identifier).validate_python(scope[key])
                         capability = secrets.token_urlsafe(32)

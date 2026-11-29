@@ -17,7 +17,8 @@ def remote(controller: Controller, role: str, action: str, **arguments) -> dict:
     data = {"action": action, "environment": controller.env, **arguments}
     if role == "gateway":
         data["administrator"] = controller.master["environments"][controller.env]["administrator"]
-    result = subprocess.run([*COMPOSE, "exec", "-T", service, "python", "-m", "carecontinuity.scenarios.snapshot_runtime"],
+    interpreter = ["python", "-c", (ROOT / "project/carecontinuity/scenarios/snapshot_runtime.py").read_text(encoding="utf-8")] if action == "business-prepare" else ["python", "-m", "carecontinuity.scenarios.snapshot_runtime"]
+    result = subprocess.run([*COMPOSE, "exec", "-T", service, *interpreter],
                             cwd=ROOT, input=json.dumps(data), text=True, capture_output=True, timeout=180)
     if result.returncode:
         raise RuntimeError(f"snapshot_{action}_rejected: incomplete state, ownership conflict, or unavailable service")

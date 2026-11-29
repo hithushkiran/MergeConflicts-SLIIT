@@ -20,7 +20,7 @@ def run(data):
     if role == "gateway":
         if not matches(data["administrator"], config["administrator"]):
             raise ValueError()
-        if action == "tick" and env == "candidate":
+        if action == "tick" and env in {"candidate", "demo"}:
             return {"revision": revision(advance=True)}
         if action == "state":
             return {"route_scopes": route_scopes(), "runtime_revision": revision()}
@@ -28,7 +28,7 @@ def run(data):
         path = Path(os.environ["CARECONTINUITY_DB_PATH"])
         if action == "state":
             return {"controls": read_controls(path).model_dump(), "replacement_configured": bool(config.get("replacement"))}
-        if action == "set-controls" and env == "candidate":
+        if action == "set-controls" and env in {"candidate", "demo"}:
             value = Controls.model_validate(data["controls"])
             if (value.active_connector == "integration_alt" or value.replacement_active) and not config.get("replacement"):
                 raise ValueError()

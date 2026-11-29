@@ -232,54 +232,62 @@ def execute(source, request, environment, *, _after_effect=None):
                            "actions": [{"action_id": str(action.action_id), "operation": action.operation, "target": action.target}
                                        for action in request.actions]}
                     store.save(run)
-                while run["cursor"] < len(request.actions):
-                    index = run["cursor"]
-                    action = request.actions[index]
-                    history = store.journal(run_id)
-                    unresolved = history and history[-1]["journal"]["status"] == "running"
-                    if unresolved:
-                        before = history[-1]["observation"]["before"]
-                        success = achieved(action, before, state)
-                        status = "succeeded" if success else "interrupted"
-                        outcome = entry(request, action, run_id, status, "Uncertain outcome reconciled by read-back" if success else
-                                        "Uncertain outcome unresolved; no retry performed", before, state, reconciled=True)
-                    else:
-                        if (digest(state) != run["state_hash"] or runtime_revision != run["runtime_revision"]
-                                or candidate.status()["revision"] != run["candidate_revision"]):
-                            raise RuntimeError("candidate_changed_during_broker_sequence")
-                        # This transaction commits before the first setter or HTTP mutation.
-                        store.save(run, entry(request, action, run_id, "running", "Action intent persisted", state))
-                        before = state
-                        try:
-                            remote(candidate, "gateway", "tick")
-                            candidate._guard_advanced = True
-                            response = apply(candidate, action, before, run_id)
-                            if _after_effect:
-                                _after_effect(index)
-                            state, runtime_revision = observed(candidate, file)
-                            status = "succeeded" if response["status"] in {200, 201} and achieved(action, before, state) else "failed"
-                            outcome = entry(request, action, run_id, status, "Observed action effect" if status == "succeeded" else
-                                "Action did not complete its requested effect; sequence stopped", before, state, http_status=response["status"])
-                        except Exception as error:
-                            try:
-                                state, runtime_revision = observed(candidate, file)
-                            except Exception:
-                                state = None
-                            status = "interrupted"
-                            outcome = entry(request, action, run_id, status, "Outcome uncertain; no automatic retry", before, state,
-                                            error="operation_or_readback_unavailable")
-                    candidate.ensure_guard()
-                    source.ensure_guard()
-                    candidate.advance(None, "Candidate broker action outcome recorded")
-                    if status == "succeeded":
-                        run["cursor"] += 1
-                    run.update(status=("succeeded" if run["cursor"] == len(request.actions) else "running") if status == "succeeded" else status,
-                               state_hash=digest(state) if state is not None else None, runtime_revision=runtime_revision,
-                               candidate_revision=candidate.status()["revision"])
-                    store.save(run, outcome)
-                    if status != "succeeded":
-                        break
-                return result(store, run, cached=False)
+                return execute_sequence(source, candidate, request, file, run, store, state, runtime_revision, _after_effect)
+
+
+def execute_sequence(source, candidate, request, file, run, store, state, runtime_revision, _after_effect=None, *, _before_action=None):
+    """Same durable intent/read-back loop for candidate and approved demo work."""
+    run_id = run["run_id"]
+    while run["cursor"] < len(request.actions):
+        if _before_action:
+            _before_action()
+        index = run["cursor"]
+        action = request.actions[index]
+        history = store.journal(run_id)
+        unresolved = history and history[-1]["journal"]["status"] == "running"
+        if unresolved:
+            before = history[-1]["observation"]["before"]
+            success = achieved(action, before, state)
+            status = "succeeded" if success else "interrupted"
+            outcome = entry(request, action, run_id, status, "Uncertain outcome reconciled by read-back" if success else
+                            "Uncertain outcome unresolved; no retry performed", before, state, reconciled=True)
+        else:
+            if (digest(state) != run["state_hash"] or runtime_revision != run["runtime_revision"]
+                    or candidate.status()["revision"] != run["candidate_revision"]):
+                raise RuntimeError("candidate_changed_during_broker_sequence")
+            # This transaction commits before the first setter or HTTP mutation.
+            store.save(run, entry(request, action, run_id, "running", "Action intent persisted", state))
+            before = state
+            try:
+                remote(candidate, "gateway", "tick")
+                candidate._guard_advanced = True
+                response = apply(candidate, action, before, run_id)
+                if _after_effect:
+                    _after_effect(index)
+                state, runtime_revision = observed(candidate, file)
+                status = "succeeded" if response["status"] in {200, 201} and achieved(action, before, state) else "failed"
+                outcome = entry(request, action, run_id, status, "Observed action effect" if status == "succeeded" else
+                    "Action did not complete its requested effect; sequence stopped", before, state, http_status=response["status"])
+            except Exception as error:
+                try:
+                    state, runtime_revision = observed(candidate, file)
+                except Exception:
+                    state = None
+                status = "interrupted"
+                outcome = entry(request, action, run_id, status, "Outcome uncertain; no automatic retry", before, state,
+                                error="operation_or_readback_unavailable")
+        candidate.ensure_guard()
+        source.ensure_guard()
+        candidate.advance(None, f"{candidate.env} broker action outcome recorded")
+        if status == "succeeded":
+            run["cursor"] += 1
+        run.update(status=("succeeded" if run["cursor"] == len(request.actions) else "running") if status == "succeeded" else status,
+                   state_hash=digest(state) if state is not None else None, runtime_revision=runtime_revision,
+                   candidate_revision=candidate.status()["revision"])
+        store.save(run, outcome)
+        if status != "succeeded":
+            break
+    return result(store, run, cached=False)
 
 
 def result(store, run, *, cached):

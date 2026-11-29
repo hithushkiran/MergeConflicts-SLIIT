@@ -206,6 +206,7 @@ class Controller(Repository):
             raise RuntimeError("environment_mutation_guard_lost")
 
     def load(self, selector: str) -> dict:
+        from broker import remote as broker_remote
         if (self.session() or {}).get("phase") not in {None, "reset"}:
             raise RuntimeError("Reset the active local case before loading")
         fixtures = Fixtures.model_validate_json((ROOT / "evaluation/development/scenarios.json").read_text(encoding="utf-8"))
@@ -215,6 +216,10 @@ class Controller(Repository):
         legacy = json.loads((self.policy_path.parent / "policy.json").read_text(encoding="utf-8"))
         if baseline != BASELINE or legacy != {"enabled": False, "deny_integration_fhir_put": []}:
             raise RuntimeError("Restore the disabled local fault baseline before loading")
+        controls = broker_remote(self, "integration", "state")["controls"]
+        scopes = broker_remote(self, "gateway", "state")["route_scopes"]
+        if controls != {"replacement_active": False, "active_connector": "integration", "retry_mode": "manual"} or scopes:
+            raise RuntimeError("Reset the previous scenario's broker controls before loading")
         key = str(fixture.workload_schedule.idempotency_key)
         ids = stable_ids(self.env, UUID(key))
         if self.request("verification", f"/integration/orders/{ids['order_id']}")["status"] != 404:
@@ -228,6 +233,7 @@ class Controller(Repository):
                    "correlation_ids": [], "baseline": baseline, "baseline_text": baseline_text,
                    "observations": [], "fixture": selector,
                    "registered": [], "submitted": False,
+                   "broker_baseline": {"controls": controls, "route_scopes": scopes},
                    "workload": {"mode": "manual", "submitted": False, "processing_requests": 0,
                                 "message_sequence": 1, "incident_requests_completed": 0}}
         self.save_session(session)
@@ -266,6 +272,7 @@ class Controller(Repository):
             return self.reset_guarded()
 
     def reset_guarded(self) -> dict:
+        from broker import remote as broker_remote
         session = self.session()
         if session and session["phase"] != "reset":
             # All FHIR records must bear this UUID and the workflow identifier.
@@ -273,6 +280,16 @@ class Controller(Repository):
             for role in ("lab", "integration"):
                 self.maintenance(role, "reset", session)
             self.set_policy_text(session.get("baseline_text", json.dumps(session["baseline"]) + "\n"))
+            # Prior demo sessions predate mutable broker controls and therefore
+            # have the original development baseline. Only explicit reset does
+            # this; failed execution never removes a restriction automatically.
+            baseline = session.get("broker_baseline", {"controls": {"replacement_active": False,
+                "active_connector": "integration", "retry_mode": "manual"}, "route_scopes": []})
+            broker_remote(self, "integration", "set-controls", controls=baseline["controls"])
+            path = self.policy_path.parent / "broker.json"
+            temporary = path.with_suffix(".tmp")
+            temporary.write_text(json.dumps({"schema_version": 1, "route_scopes": baseline["route_scopes"]}) + "\n", encoding="utf-8")
+            temporary.replace(path)
             session["phase"] = "reset"
             self.save_session(session)
         self.advance(session, "Local scenario reset completed")

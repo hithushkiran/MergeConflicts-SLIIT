@@ -248,25 +248,32 @@ def install_hospital_policy(app, role: str, environment: str, config: dict, forw
         return response
 
 
-def install_operator_policy(app) -> None:
+def install_operator_policy(app, *, extended=False) -> None:
     @app.middleware("http")
     async def operator_policy(request: Request, call_next):
         if not request.url.path.startswith("/operator"):
             return await call_next(request)
         cid = correlation(request)
+        operation = "operator_api" if extended else "operator_status"
+        request.state.correlation_id = cid
         try:
             config = load_credentials("control")
         except RuntimeError:
-            decision("control", "unknown", "operator_status", "credentials_unavailable", cid, False)
+            decision("control", "unknown", operation, "credentials_unavailable", cid, False)
             return reject(503, "operator_credentials_not_configured", cid)
         authenticated = matches(bearer(request), config["operator"])
         allowed = authenticated
         reason = "verified_operator" if allowed else "operator_credentials_required"
-        if not canonical(request) or request.url.path != "/operator/status" or request.method != "GET":
+        valid = canonical(request, allow_query=extended, allow_body=extended)
+        if not valid or (not extended and (request.url.path != "/operator/status" or request.method != "GET")):
             allowed, reason = False, "operation_not_enabled"
-        decision("control", "operator" if authenticated else "unknown", "operator_status", reason, cid, allowed)
+        decision("control", "operator" if authenticated else "unknown", operation, reason, cid, allowed)
         if not allowed:
             return reject(401, reason, cid)
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception:
+            return reject(503, "operator_operation_unavailable", cid)
         response.headers["X-Correlation-ID"] = cid
+        response.headers["Cache-Control"] = "no-store"
         return response

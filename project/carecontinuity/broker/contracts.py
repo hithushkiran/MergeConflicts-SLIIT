@@ -101,3 +101,26 @@ class BrokerPlan(Input):
         value = self.model_dump(mode="json")
         value["plan"].pop("plan_hash")
         return digest(value)
+
+
+class ManualPlan(Input):
+    """Portable candidate intent shared by operator and agent validation."""
+    schema_version: Literal[1]
+    target_environment: Literal["candidate"]
+    snapshot_id: UUID
+    plan: Plan
+    actions: list[BrokerAction] = Field(min_length=1, max_length=10)
+
+    def content_hash(self):
+        value = self.model_dump(mode="json")
+        value["plan"].pop("plan_hash")
+        return digest(value)
+
+    @model_validator(mode="after")
+    def shape_and_hash(self):
+        BrokerPlan(schema_version=1, target_environment="candidate", snapshot_id=self.snapshot_id,
+            preparation_id=UUID(int=0), candidate_revision=0, candidate_runtime_revision=0, candidate_state_hash="0" * 64,
+            plan=self.plan, actions=self.actions)
+        if self.plan.plan_hash != self.content_hash():
+            raise ValueError("manual_plan_hash_mismatch")
+        return self

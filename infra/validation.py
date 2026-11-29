@@ -12,34 +12,12 @@ from pydantic import Field, model_validator
 from scenario_controller import Controller, operator_lock, ROOT, COMPOSE, compose
 import broker
 from snapshot_controller import capture, prepare, read_snapshot, freshness, preparation
-from carecontinuity.broker.contracts import BrokerPlan, BrokerAction
+from carecontinuity.broker.contracts import BrokerPlan, BrokerAction, ManualPlan
 from carecontinuity.broker.controls import SCOPES
 from carecontinuity.domain.contracts import Plan, utc_now
 from carecontinuity.hospital.contracts import Input, stable_ids
 from carecontinuity.scenarios.snapshot_contract import digest
 from carecontinuity.verification.contracts import MANDATORY, Check, Certificate, certifiable
-
-
-class ManualPlan(Input):
-    schema_version: Literal[1]
-    target_environment: Literal["candidate"]
-    snapshot_id: UUID
-    plan: Plan
-    actions: list[BrokerAction] = Field(min_length=1, max_length=10)
-
-    def content_hash(self):
-        value = self.model_dump(mode="json")
-        value["plan"].pop("plan_hash")
-        return digest(value)
-
-    @model_validator(mode="after")
-    def shape_and_hash(self):
-        BrokerPlan(schema_version=1, target_environment="candidate", snapshot_id=self.snapshot_id,
-            preparation_id=UUID(int=0), candidate_revision=0, candidate_runtime_revision=0, candidate_state_hash="0" * 64,
-            plan=self.plan, actions=self.actions)
-        if self.plan.plan_hash != self.content_hash():
-            raise ValueError("manual_plan_hash_mismatch")
-        return self
 
 
 def registry(source):
@@ -68,13 +46,13 @@ def save_probe(source, session):
                                    (session["case_id"], json.dumps(session)))
 
 
-def cleanup(source):
+def cleanup(source, environment="candidate"):
     registry(source)
     sessions = [json.loads(row[0]) for row in source._connection.execute("SELECT record FROM validation_probes")]
-    sessions = [session for session in sessions if session["phase"] != "cleaned"]
+    sessions = [session for session in sessions if session["phase"] != "cleaned" and session.get("environment", "candidate") == environment]
     if not sessions:
         return
-    with Controller("candidate") as candidate, candidate.mutation_guard(advance=True):
+    with Controller(environment) as candidate, candidate.mutation_guard(advance=True):
         for session in sessions:
             candidate.maintenance("gateway", "fhir-reset", session)
             for role in ("lab", "integration"):
@@ -84,9 +62,9 @@ def cleanup(source):
 
 
 def probe(candidate, phase, payload):
-    data = {"environment": "candidate", "phase": phase, **payload,
-            "credentials": candidate.master["environments"]["candidate"]["workloads"],
-            "foreign_credential": candidate.master["environments"]["demo"]["workloads"]["integration"]}
+    data = {"environment": candidate.env, "phase": phase, **payload,
+            "credentials": candidate.master["environments"][candidate.env]["workloads"],
+            "foreign_credential": candidate.master["environments"]["demo" if candidate.env == "candidate" else "candidate"]["workloads"]["integration"]}
     # Trusted host source + existing interpreter/image; credentials only on stdin.
     result = subprocess.run([*COMPOSE, "exec", "-T", "control", "python", "-c",
                              (ROOT / "infra/validation_workload.py").read_text(encoding="utf-8")],
@@ -125,7 +103,7 @@ def groups(checks):
 
 def audit(evaluation_id, order_id, candidate):
     events = []
-    for line in compose("logs", "--no-color", "candidate-gateway", capture=True).splitlines():
+    for line in compose("logs", "--no-color", f"{candidate.env}-gateway", capture=True).splitlines():
         _, sep, raw = line.partition(" | ")
         if not sep:
             continue
@@ -133,7 +111,7 @@ def audit(evaluation_id, order_id, candidate):
             event = json.loads(raw)
         except ValueError:
             continue
-        if event.get("correlation_id") == evaluation_id and event.get("environment") == "candidate" and "decision" in event:
+        if event.get("correlation_id") == evaluation_id and event.get("environment") == candidate.env and "decision" in event:
             events.append({key: event[key] for key in ("environment", "identity", "operation", "target", "decision", "reason", "correlation_id")})
     traces = {}
     if order_id:
@@ -141,6 +119,66 @@ def audit(evaluation_id, order_id, candidate):
             response = candidate.request("verification", f"/{role}/orders/{order_id}")
             traces[role] = [trace for trace in response["body"].get("traces", []) if trace["correlation_id"] == evaluation_id]
     return {"gateway_decisions": events, "workflow_traces": traces}
+
+
+def evaluate_workload(source, candidate, file, checks, report, *, _fixture=None, expected=None):
+    """Fixed independent checks, also used after approved demo changes."""
+    evaluation_id = report["evaluation_id"]
+    def set_check(name, passed, **details):
+        checks[name] = Check(status="passed" if passed else "failed", details=details)
+    with candidate.mutation_guard(exclusive=False) as start_revision:
+        before_state, _ = broker.observed(candidate, file)
+        if expected and (digest(before_state) != expected["state_hash"] or start_revision != expected["runtime_revision"]
+                         or candidate.status()["revision"] != expected["candidate_revision"]):
+            raise RuntimeError("state_changed_before_post_checks")
+        active = before_state["broker_controls"]["active_connector"]
+        key = str(uuid5(UUID(evaluation_id), "required-lab-order"))
+        session = {"case_id": evaluation_id, "key": key, "order_id": stable_ids(candidate.env, UUID(key))["order_id"],
+                   "correlation_ids": [evaluation_id], "phase": "planned", "environment": candidate.env}
+        save_probe(source, session)  # Before normal submission, for interrupted-load cleanup.
+        payload = {"evaluation_id": evaluation_id, "incident_alias": incident_identity(source, file),
+                   "active_alias": active, "patient_id": file.manifest.order.patient_id, "key": key}
+        first = probe(candidate, "submit", payload)
+        for name, value in first["checks"].items():
+            checks[name] = Check(**value)
+        report["evidence"]["submission"] = first["evidence"]
+        order = first["order"]
+        if checks["continuity.submit"].status == "passed":
+            for role in ("integration", "lab"):
+                candidate.maintenance(role, "register", session)
+            session["phase"] = "registered"
+            save_probe(source, session)
+            exercised = probe(candidate, "exercise", {**payload, "order": order, "fixture": _fixture})
+            for name, value in exercised["checks"].items():
+                checks[name] = Check(**value)
+            report["evidence"]["workload"] = exercised["evidence"]
+        proof = audit(evaluation_id, order["order_id"] if order else None, candidate)
+        report["evidence"]["audit"] = proof
+        events = proof["gateway_decisions"]
+        alias = payload["incident_alias"]
+        identity_denied = any(event["identity"] == alias and event["reason"] == "identity_restricted" and event["decision"] == "deny" for event in events)
+        set_check("containment.identity", checks["containment.identity"].status == "passed" and identity_denied,
+                  identity=alias, authenticated_denial=identity_denied)
+        set_check("containment.scopes", checks["containment.scopes"].status == "passed"
+                  and set(before_state["route_scopes"]) <= set(SCOPES), route_scopes=before_state["route_scopes"], approved=list(SCOPES))
+        set_check("integrity.audit", bool(order) and any(event["operation"] == "POST results.deliver" and event["identity"] == "lab" for event in events)
+                  and any(trace["operation"] == "result_persisted" for trace in proof["workflow_traces"].get("integration", [])),
+                  gateway_decisions=len(events), trace_counts={role: len(values) for role, values in proof["workflow_traces"].items()})
+    # Upgrade only after ordinary requests finish; an intervening writer
+    # causes a conflict or a mutation-counter mismatch, never a certificate.
+    with candidate.mutation_guard():
+        after_state, final_revision = broker.observed(candidate, file)
+        admitted = sum(event["operation"].split(" ")[0] in {"POST", "PUT"} and event["reason"] in
+                       {"permitted", "workflow_request_failed", "upstream_unavailable", "fhir_request_rejected", "resource_not_found"} for event in events)
+        stable = before_state == after_state and final_revision - start_revision == admitted
+        set_check("integrity.stable_evaluation", stable, mutation_delta=final_revision - start_revision, observed_admissions=admitted)
+        candidate.advance(None, f"{candidate.env} mandatory validation probes evaluated")
+        report.update(evaluated_candidate_revision=candidate.status()["revision"], evaluated_runtime_revision=final_revision,
+                      candidate_environment_id=str(candidate.environment.environment_id), policy_hash=digest({key: after_state[key] for key in
+                          ("faults", "legacy_faults", "identity_permissions", "route_scopes", "broker_controls")}),
+                      candidate_state_hash=digest({"scenario": after_state, "probe": report["evidence"].get("workload"), "submission": report["evidence"]["submission"]}))
+        candidate.ensure_guard()
+        source.ensure_guard()
 
 
 def test(source, raw, *, _fixture=None):
@@ -179,68 +217,19 @@ def test(source, raw, *, _fixture=None):
         with source.mutation_guard() as source_revision:
             freshness(source, file, source_revision)
             with Controller("candidate") as candidate:
-                with candidate.mutation_guard(exclusive=False) as start_revision:
-                    before_state, _ = broker.observed(candidate, file)
-                    active = before_state["broker_controls"]["active_connector"]
-                    key = str(uuid5(UUID(evaluation_id), "required-lab-order"))
-                    session = {"case_id": evaluation_id, "key": key, "order_id": stable_ids("candidate", UUID(key))["order_id"],
-                               "correlation_ids": [evaluation_id], "phase": "planned"}
-                    save_probe(source, session)  # Before normal submission, for interrupted-load cleanup.
-                    payload = {"evaluation_id": evaluation_id, "incident_alias": incident_identity(source, file),
-                               "active_alias": active, "patient_id": file.manifest.order.patient_id, "key": key}
-                    first = probe(candidate, "submit", payload)
-                    for name, value in first["checks"].items():
-                        checks[name] = Check(**value)
-                    report["evidence"]["submission"] = first["evidence"]
-                    order = first["order"]
-                    if checks["continuity.submit"].status == "passed":
-                        for role in ("integration", "lab"):
-                            candidate.maintenance(role, "register", session)
-                        session["phase"] = "registered"
-                        save_probe(source, session)
-                        exercised = probe(candidate, "exercise", {**payload, "order": order, "fixture": _fixture})
-                        for name, value in exercised["checks"].items():
-                            checks[name] = Check(**value)
-                        report["evidence"]["workload"] = exercised["evidence"]
-                    proof = audit(evaluation_id, order["order_id"] if order else None, candidate)
-                    report["evidence"]["audit"] = proof
-                    events = proof["gateway_decisions"]
-                    alias = payload["incident_alias"]
-                    identity_denied = any(event["identity"] == alias and event["reason"] == "identity_restricted" and event["decision"] == "deny" for event in events)
-                    set_check("containment.identity", checks["containment.identity"].status == "passed" and identity_denied,
-                              identity=alias, authenticated_denial=identity_denied)
-                    set_check("containment.scopes", checks["containment.scopes"].status == "passed"
-                              and set(before_state["route_scopes"]) <= set(SCOPES), route_scopes=before_state["route_scopes"], approved=list(SCOPES))
-                    set_check("integrity.audit", bool(order) and any(event["operation"] == "POST results.deliver" and event["identity"] == "lab" for event in events)
-                              and any(trace["operation"] == "result_persisted" for trace in proof["workflow_traces"].get("integration", [])),
-                              gateway_decisions=len(events), trace_counts={role: len(values) for role, values in proof["workflow_traces"].items()})
-                # Upgrade only after ordinary requests finish; an intervening writer
-                # causes a conflict or a mutation-counter mismatch, never a certificate.
-                with candidate.mutation_guard():
-                    after_state, final_revision = broker.observed(candidate, file)
-                    admitted = sum(event["operation"].split(" ")[0] in {"POST", "PUT"} and event["reason"] in
-                                   {"permitted", "workflow_request_failed", "upstream_unavailable", "fhir_request_rejected", "resource_not_found"} for event in events)
-                    stable = before_state == after_state and final_revision - start_revision == admitted
-                    set_check("integrity.stable_evaluation", stable, mutation_delta=final_revision - start_revision, observed_admissions=admitted)
-                    candidate.advance(None, "Candidate mandatory validation probes evaluated")
-                    report.update(evaluated_candidate_revision=candidate.status()["revision"], evaluated_runtime_revision=final_revision,
-                                  candidate_environment_id=str(candidate.environment.environment_id), policy_hash=digest({key: after_state[key] for key in
-                                      ("faults", "legacy_faults", "identity_permissions", "route_scopes", "broker_controls")}),
-                                  candidate_state_hash=digest({"scenario": after_state, "probe": report["evidence"].get("workload"), "submission": report["evidence"]["submission"]}))
-                    candidate.ensure_guard()
-                    source.ensure_guard()
-                    if certifiable(checks):
-                        certificate = Certificate(**{key: getattr(manual.plan, key) for key in
-                            ("case_id", "environment_id", "correlation_id", "source_revision", "policy_version", "plan_id", "plan_revision", "plan_hash")},
-                            summary="Every fixed mandatory containment, lab continuity and integrity check passed",
-                            evidence_ids=[check.evidence_id for check in checks.values()], evaluation_id=UUID(evaluation_id),
-                            snapshot_id=manual.snapshot_id, snapshot_hash=file.sha256, source_runtime_revision=file.manifest.runtime_revision,
-                            preparation_id=request.preparation_id, broker_plan_id=request.plan.plan_id, broker_plan_hash=request.plan.plan_hash,
-                            broker_run_id=UUID(report["broker"]["run_id"]), evaluated_environment_id=candidate.environment.environment_id,
-                            evaluated_candidate_revision=report["evaluated_candidate_revision"], evaluated_runtime_revision=final_revision,
-                            policy_hash=report["policy_hash"], candidate_state_hash=report["candidate_state_hash"],
-                            checks_hash=digest({name: check.model_dump(mode="json") for name, check in checks.items()}))
-                        report["certificate"] = certificate.model_dump(mode="json")
+                evaluate_workload(source, candidate, file, checks, report, _fixture=_fixture)
+                if certifiable(checks):
+                    certificate = Certificate(**{key: getattr(manual.plan, key) for key in
+                        ("case_id", "environment_id", "correlation_id", "source_revision", "policy_version", "plan_id", "plan_revision", "plan_hash")},
+                        summary="Every fixed mandatory containment, lab continuity and integrity check passed",
+                        evidence_ids=[check.evidence_id for check in checks.values()], evaluation_id=UUID(evaluation_id),
+                        snapshot_id=manual.snapshot_id, snapshot_hash=file.sha256, source_runtime_revision=file.manifest.runtime_revision,
+                        preparation_id=request.preparation_id, broker_plan_id=request.plan.plan_id, broker_plan_hash=request.plan.plan_hash,
+                        broker_run_id=UUID(report["broker"]["run_id"]), evaluated_environment_id=candidate.environment.environment_id,
+                        evaluated_candidate_revision=report["evaluated_candidate_revision"], evaluated_runtime_revision=report["evaluated_runtime_revision"],
+                        policy_hash=report["policy_hash"], candidate_state_hash=report["candidate_state_hash"],
+                        checks_hash=digest({name: check.model_dump(mode="json") for name, check in checks.items()}))
+                    report["certificate"] = certificate.model_dump(mode="json")
     except Exception as error:
         report["error"] = str(error) if isinstance(error, RuntimeError) else "invalid_plan_or_unavailable_evaluation"
         if checks["integrity.plan"].status == "unchecked":
