@@ -1,6 +1,6 @@
 # Focused dashboard checklist
 
-Use synthetic records only. Choose the host API backend explicitly before starting it; both modes use offline model responses. Vite proxies `/api` to localhost:8001 by default. See README Block 17 for startup/authentication.
+Use synthetic records only. Choose the host API backend explicitly before starting it; both modes use offline model responses. Vite proxies `/api` to localhost:8001 by default. See the [README reviewer setup](../README.md#reviewer-setup-windows-powershell) for startup/authentication.
 
 1. Connect using the local operator-only control.json. Check that the actual backend/model mode is visible. Invalid authentication must show a safe error, without opening operator controls. Reload/disconnect must clear the credential.
 2. With stack selected and an idle baseline, inspect environment/service health. Reset only a selected scenario-owned incident if needed. Submit a new synthetic patient order, process it, and read the completed report. Check the patient/order links, sequence, value/unit, Observation and DiagnosticReport. Do not substitute a simulation result.

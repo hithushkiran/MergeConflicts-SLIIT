@@ -2221,3 +2221,75 @@ Citation proof: security Evidence **3b8aad4c-dc38-589c-8767-0520e2fec901** opene
 Real Docker paths exercised: readiness/source/patients, selected incident reset, normal order submission, lab processing and linked FHIR report. **Real candidate graph verification, real plan approval/demo execution/post-checks through the dashboard remain PENDING**; no historical pass or offline fixture is substituted. UI cancellation/interrupted/partial-failure states are wired to the existing API and protected by its Block 16 checks, but those additional real-stack UI paths were not exercised here. No Gemini/live investigator check or paid evaluation was run; Block 13 live remains pending. No external blocker prevented the three requested focused UI paths. Reusable manual steps are in docs/DASHBOARD_CHECKS.md.
 
 The old expired run c05cf427-233b-429d-9f9d-37e565b5dec1's app binding/results/budget fingerprint was rechecked: **unchanged** from 8b3ec8bcb2c69073048a1e87f89d47c1d223cbe6a1ad48351d461162b2e1667f. No expired ledger was renewed. Proposal.docx SHA256 remains **FAD52D8CD5F07DF320145A56F95081E30B43CC9A90A109523BC92CB15F730BF8**. `git diff --check` passed (LF/CRLF notices only). All requested changes remain uncommitted. Stopped before Block 18.
+
+
+## Phase 1 submission documentation handoff - 29 November 2026
+
+Documentation-only scope; no new implementation block, service startup, incident reset, approval/execution, provider call or benchmark. Inspected branch `feat/block-01-foundation`, working tree, README, Workflow, PROJECT_DETAILS, this log, CODEX_WORKFLOW, startup/credential/Compose/Vite/API files, fixture provenance and existing runtime/download artifacts. Initial user changes were `docs/Proposal.docx` and its Word lock file `docs/~$oposal.docx`; neither was written or removed. Proposal was open in another process, so a fresh hash could not be obtained. No code files were changed, and nothing was committed/pushed.
+
+### Supported submission claims
+
+- Real Docker dashboard lab order `cc-order-26bbf12966e15a07a88fdb99dbb3364a`: Patient `cc-b05-patient-1`, sequence 1, linked final result **10.61 g/dL**. This historical dashboard result is distinct from the Block 06 service-level archive.
+- Separate direct Docker candidate evaluation `bfc109fb-9755-4629-bb8f-b46fc458bbe7`: eight completed broker actions, **all 15 mandatory checks passed**, pending work copied/replayed. Its persisted report was inspected; this does not establish a completed graph approval/demo recovery path.
+- Offline dashboard run `91ca4f2e-fc8d-4add-86ee-78cf81d64688`: genuine exported findings, revision-1 plan/diff, approval, execution and simulated post-checks. Export contains **27 evidence records, 16 journal entries, events 1..15**. Separate recorded rejection `0ae43ec4-9819-43b6-87c7-5969985aa571` had no execution/journal entries. Hospital measurements are simulated; graph, approvals and journals are actual SQLite state.
+- Block 12 basic live Gemini smoke passed historically. **Block 13 successful live investigator-pair verification remains pending.** Full Docker graph approval through demo recovery/post-checks remains pending after recorded deadline failures. Comparative benchmarks, broader scenario coverage and clinical validation are not claimed completed.
+- Per submission instruction, **no completed demo video included**; created `demo-video/VIDEO_STATUS.txt`, no MP4 placeholder. Original submission requirements remain unchanged and are not represented as fully satisfied.
+
+### Documents and existing output samples
+
+Reworked README around reviewer startup (Windows PowerShell, host API 8001/Vite 5173), own operator-only credential file, Docker lab walkthrough, offline incident walkthrough, explicit idle-API mode switch and volume-preserving stop. Updated Workflow and PROJECT_DETAILS to distinguish actual results, simulated results, pending verification and actual AI/third-party use. Updated DASHBOARD_CHECKS' old README Block 17 reference to the new setup anchor.
+
+Added `docs/evidence/README.md` with source provenance and hashes. Four existing artifacts were copied **byte-for-byte** into docs/evidence; none were regenerated or edited:
+
+| Submission file | Existing source | SHA-256 |
+| --- | --- | --- |
+| docker-lab-workflow.json | runtime/block06-workflow-demo.json | `257d986de190f4dc585f991d1f3657dd82e6df8d3a66e9d5ddcdcaee3144732e` |
+| docker-candidate-validation.json | runtime/validation/bfc109fb-9755-4629-bb8f-b46fc458bbe7.json | `5f1a1884ec9cb6742c4e06dd32ecc02b848b75b6cb8b42537e1aef7adf5de556` |
+| offline-dashboard-run.json | C:/Users/User/Downloads/carecontinuity-91ca4f2e-fc8d-4add-86ee-78cf81d64688.json | `ab37ee89126d994d4add0233b32581a9f0e53aae4d4524d1536c59a072820b93` |
+| offline-dashboard-run.csv | C:/Users/User/Downloads/carecontinuity-91ca4f2e-fc8d-4add-86ee-78cf81d64688.csv | `b6a339993ed51869af2cfcd8bb4c6f22b424dadaf880d7a251a1e4dcd8c15d73` |
+
+Read-only in-memory checks compared every selected artifact against credential/config string values without emitting those values. No configured operator/workload/admin/forwarding/provider credential appeared. Authorization-header fields, bearer-token/key markers and private evaluator-truth field scans passed. Public credential-denial checks are results, not credentials. Plan/test answers in archived outputs are labelled for human review, not investigator inputs. No local runtime configuration or database was copied.
+
+### Exact handoff checks
+
+From the repository root, PowerShell:
+
+```powershell
+Get-FileHash docs/evidence/*.json,docs/evidence/*.csv -Algorithm SHA256 | Format-Table Hash,Path -AutoSize
+git diff --check
+git diff --numstat
+git status --short
+```
+
+Observed: all four hashes match the table above; `git diff --check` exit **0**, no whitespace errors. Diff/status show only documentation/evidence additions plus the pre-existing user-modified Proposal and Word lock file; no implementation file changes.
+
+The relative-link/heading audit ran from root with the existing Python environment:
+
+```powershell
+@'
+from pathlib import Path
+import re, urllib.parse
+files = [p for p in Path('.').rglob('*.md')
+         if not any(x in p.parts for x in ('.venv', 'node_modules', '.git', 'runtime'))]
+count = 0
+for p in files:
+    for dest in re.findall(r'\[[^\]]*\]\(([^)]+)\)', p.read_text(encoding='utf-8', errors='replace')):
+        if re.match(r'\w+://|mailto:', dest):
+            continue
+        path, _, fragment = dest.strip('<>').partition('#')
+        target = p.parent / urllib.parse.unquote(path) if path else p
+        assert target.exists(), (str(p), dest)
+        if fragment and target.suffix == '.md':
+            headings = re.findall(r'^#{1,6}\s+(.+)$', target.read_text(encoding='utf-8', errors='replace'), re.M)
+            slugs = [re.sub(r'[^\w\- ]', '', h.lower()).replace(' ', '-') for h in headings]
+            assert fragment in slugs, (str(p), dest)
+        count += 1
+print(len(files), 'Markdown files;', count, 'relative links passed')
+'@ | ./.venv/Scripts/python.exe -
+```
+
+Observed **12 Markdown files, 57 relative links passed**, no missing targets/headings (including image syntax in the final target check). Two initially incorrect incident sample filenames were corrected to the actual `data/investigation/case.json` before the final audit. JSON parsing confirmed the archived direct candidate's 15 check statuses all `passed`, the lab archive's 11 recorded checks and the offline export counts above. CSV parsed successfully (27 rows including header). Generated documentation contains no unintended control characters.
+
+### Not reverified during this documentation pass
+
+No clean-machine install, registry/image download, Docker startup, browser exercise or runtime acceptance test was repeated. Reproduction commands were checked against current scripts and the recorded Windows results, not relabelled as a new cold-install test. Full Docker graph recovery, live investigator-pair verification and planned comparison benchmarks remain open. Proposal was preserved without a fresh hash because Word held it open. Changes are ready for human review, uncommitted.
