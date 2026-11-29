@@ -1,0 +1,1 @@
+"""CareContinuity control application."""

@@ -1,0 +1,17 @@
+*
+!project/
+!project/**
+!infra/
+!infra/Dockerfile
+!data/
+!data/synthea/
+!data/synthea/**
+!data/lab/
+!data/lab/**
+!data/fixture_manifest.json
+!data/SHA256SUMS
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.sqlite*
+**/*.db*

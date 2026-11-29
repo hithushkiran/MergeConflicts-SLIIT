@@ -1,0 +1,32 @@
+[
+  {
+    "resourceType": "ServiceRequest",
+    "id": "cc-b05-request-1",
+    "status": "active",
+    "intent": "order",
+    "code": {"coding": [{"system": "https://carecontinuity.local/lab-codes", "code": "CC-SYNTH-HGB", "display": "Synthetic development haemoglobin fixture"}]},
+    "subject": {"reference": "Patient/cc-b05-patient-1"},
+    "authoredOn": "2026-11-01T09:00:00Z"
+  },
+  {
+    "resourceType": "Observation",
+    "id": "cc-b05-observation-1",
+    "status": "final",
+    "code": {"coding": [{"system": "https://carecontinuity.local/lab-codes", "code": "CC-SYNTH-HGB", "display": "Synthetic development haemoglobin fixture"}]},
+    "subject": {"reference": "Patient/cc-b05-patient-1"},
+    "basedOn": [{"reference": "ServiceRequest/cc-b05-request-1"}],
+    "effectiveDateTime": "2026-11-01T09:05:00Z",
+    "valueQuantity": {"value": 13.5, "unit": "g/dL", "system": "http://unitsofmeasure.org", "code": "g/dL"}
+  },
+  {
+    "resourceType": "DiagnosticReport",
+    "id": "cc-b05-report-1",
+    "status": "final",
+    "code": {"coding": [{"system": "https://carecontinuity.local/lab-codes", "code": "CC-SYNTH-HGB", "display": "Synthetic development haemoglobin fixture"}]},
+    "subject": {"reference": "Patient/cc-b05-patient-1"},
+    "basedOn": [{"reference": "ServiceRequest/cc-b05-request-1"}],
+    "result": [{"reference": "Observation/cc-b05-observation-1"}],
+    "effectiveDateTime": "2026-11-01T09:05:00Z",
+    "issued": "2026-11-01T09:06:00Z"
+  }
+]

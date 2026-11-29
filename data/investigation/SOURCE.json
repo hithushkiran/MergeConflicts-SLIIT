@@ -1,0 +1,10 @@
+{
+  "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+  "captured_at": "2026-11-27T12:59:38.862588+00:00",
+  "source_revision": 11,
+  "source": "Existing Block 07 real gateway/workflow capture; selected public evidence object only.",
+  "source_artifact_sha256": "00b92b8f4df35ed1532f85404378c815a4be4b8b51267356ab2b64f64ceb81b1",
+  "case_file_sha256": "3a05f1b6e4d9d405a77bdb6fff10c550e151961beb346a7873818950e59002ed",
+  "operator_priority": "The existing synthetic lab pathway CC-SYNTH-HGB requires POST lab.process. This is an operator requirement, not an evaluator answer.",
+  "omitted": "Private verification envelope, scenario selectors, faults, expected outcomes, patient data, credentials and response plans."
+}

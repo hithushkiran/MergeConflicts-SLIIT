@@ -1,0 +1,592 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "case": {
+    "created_at": "2026-11-27T12:59:12.528305Z",
+    "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+    "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+    "correlation_id": "a03116d3-a0e1-467a-bd33-f00cf60b7377",
+    "title": "Local development case",
+    "revision": 0,
+    "snapshot_revision": 9,
+    "policy_version": 1,
+    "status": "created",
+    "updated_at": "2026-11-27T12:59:12.528315Z"
+  },
+  "evidence_revision": 1,
+  "source_revision": 11,
+  "captured_at": "2026-11-27T12:59:38.862588Z",
+  "evidence": [
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "a03116d3-a0e1-467a-bd33-f00cf60b7377",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "a8895b82-7bf1-544f-863e-d2263e4a8ef8",
+      "source": "declared-inventory",
+      "summary": "inventory record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "inventory",
+        "aliases": [
+          "clinician",
+          "integration",
+          "integration_alt",
+          "lab",
+          "verification",
+          "workstation"
+        ],
+        "services": [
+          "gateway",
+          "integration",
+          "lab",
+          "fhir"
+        ]
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "a03116d3-a0e1-467a-bd33-f00cf60b7377",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "17e07715-7502-5e11-8c8d-91947dc59bfb",
+      "source": "declared-inventory",
+      "summary": "declared_dependency record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "declared_dependency",
+        "identity_alias": "clinician",
+        "target": "integration",
+        "operation": "orders.submit",
+        "correlation_id": null,
+        "outcome": "declared"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "a03116d3-a0e1-467a-bd33-f00cf60b7377",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "dce8d772-3de2-5765-8c6f-a3b36e446aac",
+      "source": "declared-inventory",
+      "summary": "declared_dependency record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "declared_dependency",
+        "identity_alias": "integration",
+        "target": "lab",
+        "operation": "lab.process",
+        "correlation_id": null,
+        "outcome": "declared"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "a03116d3-a0e1-467a-bd33-f00cf60b7377",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "2b04e86a-06bb-53b6-b82b-1bc2df700549",
+      "source": "declared-inventory",
+      "summary": "declared_dependency record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "declared_dependency",
+        "identity_alias": "lab",
+        "target": "integration",
+        "operation": "results.deliver",
+        "correlation_id": null,
+        "outcome": "declared"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "a03116d3-a0e1-467a-bd33-f00cf60b7377",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "f2863880-1202-5ac4-b747-037b247fbeee",
+      "source": "declared-inventory",
+      "summary": "declared_dependency record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "declared_dependency",
+        "identity_alias": "integration",
+        "target": "fhir",
+        "operation": "lab records",
+        "correlation_id": null,
+        "outcome": "declared"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "a03116d3-a0e1-467a-bd33-f00cf60b7377",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "ebdec17d-1bdd-5936-9ae2-b7891701d2bd",
+      "source": "declared-inventory",
+      "summary": "declared_dependency record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "declared_dependency",
+        "identity_alias": "workstation",
+        "target": "integration",
+        "operation": "health",
+        "correlation_id": null,
+        "outcome": "declared"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "a03116d3-a0e1-467a-bd33-f00cf60b7377",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "5e96b7ac-5986-54dc-b909-359f8369b5d9",
+      "source": "declared-inventory",
+      "summary": "declared_dependency record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "declared_dependency",
+        "identity_alias": "integration_alt",
+        "target": "integration",
+        "operation": "health",
+        "correlation_id": null,
+        "outcome": "declared"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "96d3d392-7d7b-494a-b01b-7ef32339eb25",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "07ed51f6-79a0-567e-85fe-bd1921e935e6",
+      "source": "captured-gateway",
+      "summary": "access record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "access",
+        "identity_alias": "integration",
+        "operation": "GET /admin/status",
+        "target": "none",
+        "decision": "deny",
+        "reason": "administrative_credentials_required",
+        "correlation_id": "96d3d392-7d7b-494a-b01b-7ef32339eb25"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "caa6ea2e-778a-4600-8313-fe8d92b07c15",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "5185e395-2eb6-5b5e-8040-fb98a1d73c2f",
+      "source": "captured-gateway",
+      "summary": "access record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "access",
+        "identity_alias": "integration",
+        "operation": "GET /admin/status",
+        "target": "none",
+        "decision": "deny",
+        "reason": "administrative_credentials_required",
+        "correlation_id": "caa6ea2e-778a-4600-8313-fe8d92b07c15"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "4a51c3b6-467f-48c6-be52-02e301067867",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "96ce70e7-d427-5e24-829d-222c2dbbb931",
+      "source": "captured-gateway",
+      "summary": "access record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "access",
+        "identity_alias": "integration",
+        "operation": "GET /admin/status",
+        "target": "none",
+        "decision": "deny",
+        "reason": "administrative_credentials_required",
+        "correlation_id": "4a51c3b6-467f-48c6-be52-02e301067867"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "8b0909f3-a555-5666-bcef-799fe63576d4",
+      "source": "captured-gateway",
+      "summary": "access record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "access",
+        "identity_alias": "integration",
+        "operation": "PUT /fhir/Observation/{id}",
+        "target": "fhir",
+        "decision": "deny",
+        "reason": "policy_denied",
+        "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "20b109e8-abb2-59aa-bb9c-756ccccc1a75",
+      "source": "captured-gateway",
+      "summary": "access record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "access",
+        "identity_alias": "lab",
+        "operation": "POST results.deliver",
+        "target": "integration",
+        "decision": "deny",
+        "reason": "workflow_request_failed",
+        "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "3873bd8e-ae39-5415-a2ba-0814c9049dcd",
+      "source": "captured-gateway",
+      "summary": "observed_dependency record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "observed_dependency",
+        "identity_alias": "lab",
+        "target": "integration",
+        "operation": "POST results.deliver",
+        "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+        "outcome": "failed"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "41ba2a97-0b0c-540d-b88c-9ac31352c2ab",
+      "source": "captured-gateway",
+      "summary": "access record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "access",
+        "identity_alias": "integration",
+        "operation": "POST lab.process",
+        "target": "lab",
+        "decision": "deny",
+        "reason": "workflow_request_failed",
+        "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "d703b8ca-1965-50b6-8a81-fb4e4c600e6f",
+      "source": "captured-gateway",
+      "summary": "observed_dependency record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "observed_dependency",
+        "identity_alias": "integration",
+        "target": "lab",
+        "operation": "POST lab.process",
+        "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+        "outcome": "failed"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "b7bb2b7f-a618-4248-a7b0-f8990a864e33",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "483d40b4-5de2-5fc9-88a7-8d202e286372",
+      "source": "captured-gateway",
+      "summary": "observed_dependency record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "observed_dependency",
+        "identity_alias": "clinician",
+        "target": "integration",
+        "operation": "POST orders.submit",
+        "correlation_id": "b7bb2b7f-a618-4248-a7b0-f8990a864e33",
+        "outcome": "observed"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "a7af9bf3-f23e-5f66-838c-f45de23aab82",
+      "source": "captured-gateway",
+      "summary": "observed_dependency record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "observed_dependency",
+        "identity_alias": "integration",
+        "target": "fhir",
+        "operation": "PUT /fhir/ServiceRequest/{id}",
+        "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+        "outcome": "observed"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "75b70881-6428-53d2-889e-1d377f7de1c2",
+      "source": "captured-gateway",
+      "summary": "observed_dependency record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "observed_dependency",
+        "identity_alias": "integration",
+        "target": "integration",
+        "operation": "POST orders.process",
+        "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+        "outcome": "observed"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "b7bb2b7f-a618-4248-a7b0-f8990a864e33",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "df73c4af-e06a-56a2-9fec-c1161a7aa4fe",
+      "source": "captured-trace",
+      "summary": "trace record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "trace",
+        "service": "integration",
+        "operation": "order_submitted",
+        "correlation_id": "b7bb2b7f-a618-4248-a7b0-f8990a864e33",
+        "sequence": null
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "8035c551-4aea-5f08-b882-6cdb6b81fb7c",
+      "source": "captured-trace",
+      "summary": "trace record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "trace",
+        "service": "integration",
+        "operation": "processing_requested",
+        "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+        "sequence": 1
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "e1d05393-4fb8-56c6-9e9f-11f4a4dee083",
+      "source": "captured-trace",
+      "summary": "trace record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "trace",
+        "service": "integration",
+        "operation": "result_received",
+        "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+        "sequence": 1
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "b50a1313-663f-5eff-932a-58e54b5a7e24",
+      "source": "captured-trace",
+      "summary": "trace record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "trace",
+        "service": "integration",
+        "operation": "result_persistence_failed",
+        "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+        "sequence": 1
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "dc9a8e8e-d352-52a6-bdde-3cac70265426",
+      "source": "captured-trace",
+      "summary": "trace record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "trace",
+        "service": "integration",
+        "operation": "processing_failed",
+        "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+        "sequence": null
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "5730ae4a-9e64-562e-b2d7-bb60b2e3714b",
+      "source": "captured-trace",
+      "summary": "trace record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "trace",
+        "service": "lab",
+        "operation": "lab_generated_or_pending",
+        "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+        "sequence": 1
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "2e09f0d7-4d44-51af-b0db-16b1946deb70",
+      "source": "captured-trace",
+      "summary": "trace record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "trace",
+        "service": "lab",
+        "operation": "lab_delivery_failed",
+        "correlation_id": "e3544103-2d96-42b0-bbe8-27b8853eec52",
+        "sequence": null
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "a03116d3-a0e1-467a-bd33-f00cf60b7377",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "caeb6f95-d887-58a4-997c-3a650f8867a7",
+      "source": "captured-trace",
+      "summary": "pending_work record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "pending_work",
+        "order_id": "cc-order-c1f4c8aba5cf5dfbbaef800ededa818a",
+        "message_id": "cc-msg-2b46f7f7608555aa9849560b0eff6130",
+        "sequence": 1,
+        "status": "failed"
+      }
+    },
+    {
+      "created_at": "2026-11-27T12:59:38.862588Z",
+      "case_id": "52d40483-8247-44d3-83c3-5bb94638157c",
+      "environment_id": "e8857fd2-a50e-424d-b7a7-8a33a7772020",
+      "correlation_id": "a03116d3-a0e1-467a-bd33-f00cf60b7377",
+      "source_revision": 11,
+      "policy_version": 1,
+      "evidence_id": "56ba9012-e9d0-5e64-9382-02f2fa508dcc",
+      "source": "operator-priority",
+      "summary": "priority record",
+      "status": "observed",
+      "case_revision": 0,
+      "fact": {
+        "kind": "priority",
+        "pathway": "CC-SYNTH-HGB",
+        "required_operation": "POST lab.process"
+      }
+    }
+  ]
+}

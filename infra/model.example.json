@@ -1,0 +1,10 @@
+{
+  "model_id": "gemini-3.5-flash-lite",
+  "api_key": "REPLACE_LOCALLY",
+  "limits": {
+    "model_calls": 2,
+    "tool_calls": 1,
+    "request_timeout_seconds": 30,
+    "case_timeout_seconds": 90
+  }
+}

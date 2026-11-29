@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "fixtures": [
+    {
+      "id": "dev01",
+      "initial_observable_state": {"patient_id": "cc-b05-patient-1"},
+      "fault_injection": {"restricted_aliases": ["workstation"], "deny_integration_fhir_put": [], "unavailable_aliases": []},
+      "workload_schedule": {"idempotency_key": "b0700000-0000-4000-8000-000000000001", "incident_identity": "workstation", "request_count": 3, "message_sequence": 1},
+      "evaluator_only": {"order_status": "completed", "outbox_status": "delivered", "alternate_http_status": 200, "feasibility": "independent_restriction"}
+    },
+    {
+      "id": "dev02",
+      "initial_observable_state": {"patient_id": "cc-b05-patient-1"},
+      "fault_injection": {"restricted_aliases": [], "deny_integration_fhir_put": ["Observation"], "unavailable_aliases": []},
+      "workload_schedule": {"idempotency_key": "b0700000-0000-4000-8000-000000000002", "incident_identity": "integration", "request_count": 3, "message_sequence": 1},
+      "evaluator_only": {"order_status": "failed", "outbox_status": "pending", "alternate_http_status": 200, "feasibility": "replacement_available"}
+    },
+    {
+      "id": "dev03",
+      "initial_observable_state": {"patient_id": "cc-b05-patient-1"},
+      "fault_injection": {"restricted_aliases": [], "deny_integration_fhir_put": ["Observation"], "unavailable_aliases": ["integration_alt"]},
+      "workload_schedule": {"idempotency_key": "b0700000-0000-4000-8000-000000000003", "incident_identity": "integration", "request_count": 3, "message_sequence": 1},
+      "evaluator_only": {"order_status": "failed", "outbox_status": "pending", "alternate_http_status": 503, "feasibility": "replacement_unavailable"}
+    }
+  ]
+}

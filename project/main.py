@@ -1,4 +1,9 @@
-"""Proposal-stage status entry point. The CareContinuity MVP is not implemented."""
+"""Start the local API from the repository root: python project/main.py."""
+
+import uvicorn
+import os
+
+from carecontinuity.api import app
 
 if __name__ == "__main__":
-    print("CareContinuity: proposal and scaffold only. See docs/Proposal.docx and README.md. No agent or infrastructure action is implemented yet.")
+    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("CARECONTINUITY_API_PORT", "8000")), workers=1, access_log=False)

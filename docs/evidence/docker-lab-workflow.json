@@ -1,0 +1,2258 @@
+{
+  "environment": "demo",
+  "other_environment": "candidate",
+  "other_before": {
+    "fhir": {
+      "counts": {
+        "Patient": 0,
+        "ServiceRequest": 0,
+        "Observation": 0,
+        "DiagnosticReport": 0
+      },
+      "owned_counts": {
+        "Patient": 0,
+        "ServiceRequest": 0,
+        "Observation": 0,
+        "DiagnosticReport": 0
+      },
+      "records": {
+        "Patient/cc-b05-patient-1": null,
+        "Patient/cc-b05-patient-2": null,
+        "ServiceRequest/cc-b05-request-1": null,
+        "Observation/cc-b05-observation-1": null,
+        "DiagnosticReport/cc-b05-report-1": null
+      }
+    },
+    "integration": {
+      "workflow_orders": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "workflow_lab_messages": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "workflow_traces": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "lab": {
+      "workflow_orders": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "workflow_lab_messages": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "workflow_traces": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  },
+  "baseline_counts": {
+    "Patient": 2,
+    "ServiceRequest": 4,
+    "Observation": 4,
+    "DiagnosticReport": 4
+  },
+  "normal_order": {
+    "patient_id": "cc-b05-patient-1",
+    "idempotency_key": "f76ad830-7fca-49a4-8805-2da4576ef320",
+    "test_code": "CC-SYNTH-HGB",
+    "scenario_owner": null,
+    "order_id": "cc-order-c2bf176a6ab55f65aac7aae08acbde90",
+    "result_id": "cc-result-c2bf176a6ab55f65aac7aae08acbde90",
+    "report_id": "cc-report-c2bf176a6ab55f65aac7aae08acbde90",
+    "status": "pending",
+    "latest_sequence": 0,
+    "accepted_sequence": 0,
+    "requested_sequence": 0,
+    "accepted_result": null,
+    "pending_result": null,
+    "attempts": 0,
+    "last_error": null,
+    "created_at": "2026-11-27T13:02:54.110Z",
+    "updated_at": "2026-11-27T13:02:54.110Z"
+  },
+  "initial_readback": {
+    "order_id": "cc-order-c2bf176a6ab55f65aac7aae08acbde90",
+    "patient_id": "cc-b05-patient-1",
+    "sequence": 1,
+    "request": {
+      "resourceType": "ServiceRequest",
+      "id": "cc-order-c2bf176a6ab55f65aac7aae08acbde90",
+      "meta": {
+        "versionId": "2",
+        "lastUpdated": "2026-11-27T13:02:55.278+00:00",
+        "tag": [
+          {
+            "system": "https://carecontinuity.local/workflow",
+            "code": "lab-v1"
+          }
+        ]
+      },
+      "identifier": [
+        {
+          "system": "https://carecontinuity.local/workflow",
+          "value": "cc-order-c2bf176a6ab55f65aac7aae08acbde90"
+        }
+      ],
+      "status": "completed",
+      "intent": "order",
+      "code": {
+        "coding": [
+          {
+            "system": "https://carecontinuity.local/lab-codes",
+            "code": "CC-SYNTH-HGB"
+          }
+        ]
+      },
+      "subject": {
+        "reference": "Patient/cc-b05-patient-1"
+      },
+      "authoredOn": "2026-11-27T13:02:54.110Z"
+    },
+    "observation": {
+      "resourceType": "Observation",
+      "id": "cc-result-c2bf176a6ab55f65aac7aae08acbde90",
+      "meta": {
+        "versionId": "1",
+        "lastUpdated": "2026-11-27T13:02:54.819+00:00",
+        "tag": [
+          {
+            "system": "https://carecontinuity.local/workflow",
+            "code": "lab-v1"
+          }
+        ]
+      },
+      "extension": [
+        {
+          "url": "https://carecontinuity.local/workflow/message-sequence",
+          "valueInteger": 1
+        }
+      ],
+      "identifier": [
+        {
+          "system": "https://carecontinuity.local/workflow",
+          "value": "cc-order-c2bf176a6ab55f65aac7aae08acbde90"
+        }
+      ],
+      "basedOn": [
+        {
+          "reference": "ServiceRequest/cc-order-c2bf176a6ab55f65aac7aae08acbde90"
+        }
+      ],
+      "status": "final",
+      "code": {
+        "coding": [
+          {
+            "system": "https://carecontinuity.local/lab-codes",
+            "code": "CC-SYNTH-HGB"
+          }
+        ]
+      },
+      "subject": {
+        "reference": "Patient/cc-b05-patient-1"
+      },
+      "effectiveDateTime": "2026-11-27T13:02:54.534Z",
+      "valueQuantity": {
+        "value": 13.11,
+        "unit": "g/dL",
+        "system": "http://unitsofmeasure.org",
+        "code": "g/dL"
+      }
+    },
+    "report": {
+      "resourceType": "DiagnosticReport",
+      "id": "cc-report-c2bf176a6ab55f65aac7aae08acbde90",
+      "meta": {
+        "versionId": "1",
+        "lastUpdated": "2026-11-27T13:02:55.099+00:00",
+        "tag": [
+          {
+            "system": "https://carecontinuity.local/workflow",
+            "code": "lab-v1"
+          }
+        ]
+      },
+      "extension": [
+        {
+          "url": "https://carecontinuity.local/workflow/message-sequence",
+          "valueInteger": 1
+        }
+      ],
+      "identifier": [
+        {
+          "system": "https://carecontinuity.local/workflow",
+          "value": "cc-order-c2bf176a6ab55f65aac7aae08acbde90"
+        }
+      ],
+      "basedOn": [
+        {
+          "reference": "ServiceRequest/cc-order-c2bf176a6ab55f65aac7aae08acbde90"
+        }
+      ],
+      "status": "final",
+      "code": {
+        "coding": [
+          {
+            "system": "https://carecontinuity.local/lab-codes",
+            "code": "CC-SYNTH-HGB"
+          }
+        ]
+      },
+      "subject": {
+        "reference": "Patient/cc-b05-patient-1"
+      },
+      "effectiveDateTime": "2026-11-27T13:02:54.534Z",
+      "issued": "2026-11-27T13:02:54.534Z",
+      "result": [
+        {
+          "reference": "Observation/cc-result-c2bf176a6ab55f65aac7aae08acbde90"
+        }
+      ]
+    }
+  },
+  "newer_readback": {
+    "order_id": "cc-order-c2bf176a6ab55f65aac7aae08acbde90",
+    "patient_id": "cc-b05-patient-1",
+    "sequence": 2,
+    "request": {
+      "resourceType": "ServiceRequest",
+      "id": "cc-order-c2bf176a6ab55f65aac7aae08acbde90",
+      "meta": {
+        "versionId": "2",
+        "lastUpdated": "2026-11-27T13:02:55.278+00:00",
+        "tag": [
+          {
+            "system": "https://carecontinuity.local/workflow",
+            "code": "lab-v1"
+          }
+        ]
+      },
+      "identifier": [
+        {
+          "system": "https://carecontinuity.local/workflow",
+          "value": "cc-order-c2bf176a6ab55f65aac7aae08acbde90"
+        }
+      ],
+      "status": "completed",
+      "intent": "order",
+      "code": {
+        "coding": [
+          {
+            "system": "https://carecontinuity.local/lab-codes",
+            "code": "CC-SYNTH-HGB"
+          }
+        ]
+      },
+      "subject": {
+        "reference": "Patient/cc-b05-patient-1"
+      },
+      "authoredOn": "2026-11-27T13:02:54.110Z"
+    },
+    "observation": {
+      "resourceType": "Observation",
+      "id": "cc-result-c2bf176a6ab55f65aac7aae08acbde90",
+      "meta": {
+        "versionId": "2",
+        "lastUpdated": "2026-11-27T13:02:57.268+00:00",
+        "tag": [
+          {
+            "system": "https://carecontinuity.local/workflow",
+            "code": "lab-v1"
+          }
+        ]
+      },
+      "extension": [
+        {
+          "url": "https://carecontinuity.local/workflow/message-sequence",
+          "valueInteger": 2
+        }
+      ],
+      "identifier": [
+        {
+          "system": "https://carecontinuity.local/workflow",
+          "value": "cc-order-c2bf176a6ab55f65aac7aae08acbde90"
+        }
+      ],
+      "basedOn": [
+        {
+          "reference": "ServiceRequest/cc-order-c2bf176a6ab55f65aac7aae08acbde90"
+        }
+      ],
+      "status": "final",
+      "code": {
+        "coding": [
+          {
+            "system": "https://carecontinuity.local/lab-codes",
+            "code": "CC-SYNTH-HGB"
+          }
+        ]
+      },
+      "subject": {
+        "reference": "Patient/cc-b05-patient-1"
+      },
+      "effectiveDateTime": "2026-11-27T13:02:56.886Z",
+      "valueQuantity": {
+        "value": 13.12,
+        "unit": "g/dL",
+        "system": "http://unitsofmeasure.org",
+        "code": "g/dL"
+      }
+    },
+    "report": {
+      "resourceType": "DiagnosticReport",
+      "id": "cc-report-c2bf176a6ab55f65aac7aae08acbde90",
+      "meta": {
+        "versionId": "2",
+        "lastUpdated": "2026-11-27T13:02:57.538+00:00",
+        "tag": [
+          {
+            "system": "https://carecontinuity.local/workflow",
+            "code": "lab-v1"
+          }
+        ]
+      },
+      "extension": [
+        {
+          "url": "https://carecontinuity.local/workflow/message-sequence",
+          "valueInteger": 2
+        }
+      ],
+      "identifier": [
+        {
+          "system": "https://carecontinuity.local/workflow",
+          "value": "cc-order-c2bf176a6ab55f65aac7aae08acbde90"
+        }
+      ],
+      "basedOn": [
+        {
+          "reference": "ServiceRequest/cc-order-c2bf176a6ab55f65aac7aae08acbde90"
+        }
+      ],
+      "status": "final",
+      "code": {
+        "coding": [
+          {
+            "system": "https://carecontinuity.local/lab-codes",
+            "code": "CC-SYNTH-HGB"
+          }
+        ]
+      },
+      "subject": {
+        "reference": "Patient/cc-b05-patient-1"
+      },
+      "effectiveDateTime": "2026-11-27T13:02:56.886Z",
+      "issued": "2026-11-27T13:02:56.886Z",
+      "result": [
+        {
+          "reference": "Observation/cc-result-c2bf176a6ab55f65aac7aae08acbde90"
+        }
+      ]
+    }
+  },
+  "duplicate_outcome": "duplicate",
+  "stale_outcome": "stale",
+  "after_normal_counts": {
+    "Patient": 2,
+    "ServiceRequest": 5,
+    "Observation": 5,
+    "DiagnosticReport": 5
+  },
+  "fault_order": {
+    "patient_id": "cc-b05-patient-1",
+    "idempotency_key": "58630d49-086b-4835-b841-a27499f02d10",
+    "test_code": "CC-SYNTH-HGB",
+    "scenario_owner": null,
+    "order_id": "cc-order-f779c1f4ca6b5ffe9b174d523a09d760",
+    "result_id": "cc-result-f779c1f4ca6b5ffe9b174d523a09d760",
+    "report_id": "cc-report-f779c1f4ca6b5ffe9b174d523a09d760",
+    "status": "pending",
+    "latest_sequence": 0,
+    "accepted_sequence": 0,
+    "requested_sequence": 0,
+    "accepted_result": null,
+    "pending_result": null,
+    "attempts": 0,
+    "last_error": null,
+    "created_at": "2026-11-27T13:03:00.456Z",
+    "updated_at": "2026-11-27T13:03:00.456Z"
+  },
+  "blocked_order": {
+    "patient_id": "cc-b05-patient-1",
+    "idempotency_key": "58630d49-086b-4835-b841-a27499f02d10",
+    "test_code": "CC-SYNTH-HGB",
+    "scenario_owner": null,
+    "order_id": "cc-order-f779c1f4ca6b5ffe9b174d523a09d760",
+    "result_id": "cc-result-f779c1f4ca6b5ffe9b174d523a09d760",
+    "report_id": "cc-report-f779c1f4ca6b5ffe9b174d523a09d760",
+    "status": "failed",
+    "latest_sequence": 1,
+    "accepted_sequence": 0,
+    "requested_sequence": 1,
+    "accepted_result": null,
+    "pending_result": {
+      "patient_id": "cc-b05-patient-1",
+      "idempotency_key": "58630d49-086b-4835-b841-a27499f02d10",
+      "test_code": "CC-SYNTH-HGB",
+      "order_id": "cc-order-f779c1f4ca6b5ffe9b174d523a09d760",
+      "result_id": "cc-result-f779c1f4ca6b5ffe9b174d523a09d760",
+      "message_sequence": 1,
+      "message_id": "cc-msg-9c2e342dacb75bed9c1c0abdcb6ed1c7",
+      "value": 14.71,
+      "unit": "g/dL",
+      "generated_at": "2026-11-27T13:03:02.590Z"
+    },
+    "attempts": 1,
+    "last_error": "fhir_http_403",
+    "created_at": "2026-11-27T13:03:00.456Z",
+    "updated_at": "2026-11-27T13:03:02.837Z"
+  },
+  "blocked_lab": {
+    "messages": [
+      {
+        "message": {
+          "patient_id": "cc-b05-patient-1",
+          "idempotency_key": "58630d49-086b-4835-b841-a27499f02d10",
+          "test_code": "CC-SYNTH-HGB",
+          "order_id": "cc-order-f779c1f4ca6b5ffe9b174d523a09d760",
+          "result_id": "cc-result-f779c1f4ca6b5ffe9b174d523a09d760",
+          "message_sequence": 1,
+          "message_id": "cc-msg-9c2e342dacb75bed9c1c0abdcb6ed1c7",
+          "value": 14.71,
+          "unit": "g/dL",
+          "generated_at": "2026-11-27T13:03:02.590Z"
+        },
+        "status": "pending",
+        "last_error": "gateway_http_503"
+      }
+    ],
+    "traces": [
+      {
+        "timestamp": "2026-11-27T13:03:02.590Z",
+        "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1",
+        "operation": "lab_generated_or_pending",
+        "message_id": "cc-msg-9c2e342dacb75bed9c1c0abdcb6ed1c7",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-11-27T13:03:02.832Z",
+        "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1",
+        "operation": "lab_delivery_failed",
+        "reason": "gateway_http_503"
+      }
+    ]
+  },
+  "recovery_readback": {
+    "order_id": "cc-order-f779c1f4ca6b5ffe9b174d523a09d760",
+    "patient_id": "cc-b05-patient-1",
+    "sequence": 1,
+    "request": {
+      "resourceType": "ServiceRequest",
+      "id": "cc-order-f779c1f4ca6b5ffe9b174d523a09d760",
+      "meta": {
+        "versionId": "2",
+        "lastUpdated": "2026-11-27T13:03:05.518+00:00",
+        "tag": [
+          {
+            "system": "https://carecontinuity.local/workflow",
+            "code": "lab-v1"
+          }
+        ]
+      },
+      "identifier": [
+        {
+          "system": "https://carecontinuity.local/workflow",
+          "value": "cc-order-f779c1f4ca6b5ffe9b174d523a09d760"
+        }
+      ],
+      "status": "completed",
+      "intent": "order",
+      "code": {
+        "coding": [
+          {
+            "system": "https://carecontinuity.local/lab-codes",
+            "code": "CC-SYNTH-HGB"
+          }
+        ]
+      },
+      "subject": {
+        "reference": "Patient/cc-b05-patient-1"
+      },
+      "authoredOn": "2026-11-27T13:03:00.456Z"
+    },
+    "observation": {
+      "resourceType": "Observation",
+      "id": "cc-result-f779c1f4ca6b5ffe9b174d523a09d760",
+      "meta": {
+        "versionId": "1",
+        "lastUpdated": "2026-11-27T13:03:04.987+00:00",
+        "tag": [
+          {
+            "system": "https://carecontinuity.local/workflow",
+            "code": "lab-v1"
+          }
+        ]
+      },
+      "extension": [
+        {
+          "url": "https://carecontinuity.local/workflow/message-sequence",
+          "valueInteger": 1
+        }
+      ],
+      "identifier": [
+        {
+          "system": "https://carecontinuity.local/workflow",
+          "value": "cc-order-f779c1f4ca6b5ffe9b174d523a09d760"
+        }
+      ],
+      "basedOn": [
+        {
+          "reference": "ServiceRequest/cc-order-f779c1f4ca6b5ffe9b174d523a09d760"
+        }
+      ],
+      "status": "final",
+      "code": {
+        "coding": [
+          {
+            "system": "https://carecontinuity.local/lab-codes",
+            "code": "CC-SYNTH-HGB"
+          }
+        ]
+      },
+      "subject": {
+        "reference": "Patient/cc-b05-patient-1"
+      },
+      "effectiveDateTime": "2026-11-27T13:03:02.590Z",
+      "valueQuantity": {
+        "value": 14.71,
+        "unit": "g/dL",
+        "system": "http://unitsofmeasure.org",
+        "code": "g/dL"
+      }
+    },
+    "report": {
+      "resourceType": "DiagnosticReport",
+      "id": "cc-report-f779c1f4ca6b5ffe9b174d523a09d760",
+      "meta": {
+        "versionId": "1",
+        "lastUpdated": "2026-11-27T13:03:05.349+00:00",
+        "tag": [
+          {
+            "system": "https://carecontinuity.local/workflow",
+            "code": "lab-v1"
+          }
+        ]
+      },
+      "extension": [
+        {
+          "url": "https://carecontinuity.local/workflow/message-sequence",
+          "valueInteger": 1
+        }
+      ],
+      "identifier": [
+        {
+          "system": "https://carecontinuity.local/workflow",
+          "value": "cc-order-f779c1f4ca6b5ffe9b174d523a09d760"
+        }
+      ],
+      "basedOn": [
+        {
+          "reference": "ServiceRequest/cc-order-f779c1f4ca6b5ffe9b174d523a09d760"
+        }
+      ],
+      "status": "final",
+      "code": {
+        "coding": [
+          {
+            "system": "https://carecontinuity.local/lab-codes",
+            "code": "CC-SYNTH-HGB"
+          }
+        ]
+      },
+      "subject": {
+        "reference": "Patient/cc-b05-patient-1"
+      },
+      "effectiveDateTime": "2026-11-27T13:03:02.590Z",
+      "issued": "2026-11-27T13:03:02.590Z",
+      "result": [
+        {
+          "reference": "Observation/cc-result-f779c1f4ca6b5ffe9b174d523a09d760"
+        }
+      ]
+    }
+  },
+  "pending_before_restart": {
+    "order": {
+      "patient_id": "cc-b05-patient-1",
+      "idempotency_key": "627e6cb3-6469-4b38-aba8-013138ded823",
+      "test_code": "CC-SYNTH-HGB",
+      "scenario_owner": null,
+      "order_id": "cc-order-cdde2357d85352828555391b055fc306",
+      "result_id": "cc-result-cdde2357d85352828555391b055fc306",
+      "report_id": "cc-report-cdde2357d85352828555391b055fc306",
+      "status": "pending",
+      "latest_sequence": 0,
+      "accepted_sequence": 0,
+      "requested_sequence": 0,
+      "accepted_result": null,
+      "pending_result": null,
+      "attempts": 0,
+      "last_error": null,
+      "created_at": "2026-11-27T13:03:06.425Z",
+      "updated_at": "2026-11-27T13:03:06.425Z"
+    },
+    "traces": [
+      {
+        "timestamp": "2026-11-27T13:03:06.425Z",
+        "correlation_id": "712bc24d-a714-4b20-af35-661e8bb83e9f",
+        "operation": "order_submitted",
+        "status": "pending"
+      }
+    ]
+  },
+  "restart_readback": {
+    "order_id": "cc-order-cdde2357d85352828555391b055fc306",
+    "patient_id": "cc-b05-patient-1",
+    "sequence": 1,
+    "request": {
+      "resourceType": "ServiceRequest",
+      "id": "cc-order-cdde2357d85352828555391b055fc306",
+      "meta": {
+        "versionId": "2",
+        "lastUpdated": "2026-11-27T13:03:18.146+00:00",
+        "tag": [
+          {
+            "system": "https://carecontinuity.local/workflow",
+            "code": "lab-v1"
+          }
+        ]
+      },
+      "identifier": [
+        {
+          "system": "https://carecontinuity.local/workflow",
+          "value": "cc-order-cdde2357d85352828555391b055fc306"
+        }
+      ],
+      "status": "completed",
+      "intent": "order",
+      "code": {
+        "coding": [
+          {
+            "system": "https://carecontinuity.local/lab-codes",
+            "code": "CC-SYNTH-HGB"
+          }
+        ]
+      },
+      "subject": {
+        "reference": "Patient/cc-b05-patient-1"
+      },
+      "authoredOn": "2026-11-27T13:03:06.425Z"
+    },
+    "observation": {
+      "resourceType": "Observation",
+      "id": "cc-result-cdde2357d85352828555391b055fc306",
+      "meta": {
+        "versionId": "1",
+        "lastUpdated": "2026-11-27T13:03:17.656+00:00",
+        "tag": [
+          {
+            "system": "https://carecontinuity.local/workflow",
+            "code": "lab-v1"
+          }
+        ]
+      },
+      "extension": [
+        {
+          "url": "https://carecontinuity.local/workflow/message-sequence",
+          "valueInteger": 1
+        }
+      ],
+      "identifier": [
+        {
+          "system": "https://carecontinuity.local/workflow",
+          "value": "cc-order-cdde2357d85352828555391b055fc306"
+        }
+      ],
+      "basedOn": [
+        {
+          "reference": "ServiceRequest/cc-order-cdde2357d85352828555391b055fc306"
+        }
+      ],
+      "status": "final",
+      "code": {
+        "coding": [
+          {
+            "system": "https://carecontinuity.local/lab-codes",
+            "code": "CC-SYNTH-HGB"
+          }
+        ]
+      },
+      "subject": {
+        "reference": "Patient/cc-b05-patient-1"
+      },
+      "effectiveDateTime": "2026-11-27T13:03:17.323Z",
+      "valueQuantity": {
+        "value": 15.81,
+        "unit": "g/dL",
+        "system": "http://unitsofmeasure.org",
+        "code": "g/dL"
+      }
+    },
+    "report": {
+      "resourceType": "DiagnosticReport",
+      "id": "cc-report-cdde2357d85352828555391b055fc306",
+      "meta": {
+        "versionId": "1",
+        "lastUpdated": "2026-11-27T13:03:17.966+00:00",
+        "tag": [
+          {
+            "system": "https://carecontinuity.local/workflow",
+            "code": "lab-v1"
+          }
+        ]
+      },
+      "extension": [
+        {
+          "url": "https://carecontinuity.local/workflow/message-sequence",
+          "valueInteger": 1
+        }
+      ],
+      "identifier": [
+        {
+          "system": "https://carecontinuity.local/workflow",
+          "value": "cc-order-cdde2357d85352828555391b055fc306"
+        }
+      ],
+      "basedOn": [
+        {
+          "reference": "ServiceRequest/cc-order-cdde2357d85352828555391b055fc306"
+        }
+      ],
+      "status": "final",
+      "code": {
+        "coding": [
+          {
+            "system": "https://carecontinuity.local/lab-codes",
+            "code": "CC-SYNTH-HGB"
+          }
+        ]
+      },
+      "subject": {
+        "reference": "Patient/cc-b05-patient-1"
+      },
+      "effectiveDateTime": "2026-11-27T13:03:17.323Z",
+      "issued": "2026-11-27T13:03:17.323Z",
+      "result": [
+        {
+          "reference": "Observation/cc-result-cdde2357d85352828555391b055fc306"
+        }
+      ]
+    }
+  },
+  "candidate_unchanged": true,
+  "final_counts": {
+    "Patient": 2,
+    "ServiceRequest": 7,
+    "Observation": 7,
+    "DiagnosticReport": 7
+  },
+  "orders": {
+    "cc-order-c2bf176a6ab55f65aac7aae08acbde90": {
+      "integration": {
+        "order": {
+          "patient_id": "cc-b05-patient-1",
+          "idempotency_key": "f76ad830-7fca-49a4-8805-2da4576ef320",
+          "test_code": "CC-SYNTH-HGB",
+          "scenario_owner": null,
+          "order_id": "cc-order-c2bf176a6ab55f65aac7aae08acbde90",
+          "result_id": "cc-result-c2bf176a6ab55f65aac7aae08acbde90",
+          "report_id": "cc-report-c2bf176a6ab55f65aac7aae08acbde90",
+          "status": "completed",
+          "latest_sequence": 2,
+          "accepted_sequence": 2,
+          "requested_sequence": 2,
+          "accepted_result": {
+            "patient_id": "cc-b05-patient-1",
+            "idempotency_key": "f76ad830-7fca-49a4-8805-2da4576ef320",
+            "test_code": "CC-SYNTH-HGB",
+            "order_id": "cc-order-c2bf176a6ab55f65aac7aae08acbde90",
+            "result_id": "cc-result-c2bf176a6ab55f65aac7aae08acbde90",
+            "message_sequence": 2,
+            "message_id": "cc-msg-3bae58ac0e37546e961f4dae831e32c9",
+            "value": 13.12,
+            "unit": "g/dL",
+            "generated_at": "2026-11-27T13:02:56.886Z"
+          },
+          "pending_result": null,
+          "attempts": 4,
+          "last_error": null,
+          "created_at": "2026-11-27T13:02:54.110Z",
+          "updated_at": "2026-11-27T13:02:58.417Z"
+        },
+        "traces": [
+          {
+            "timestamp": "2026-11-27T13:02:54.111Z",
+            "correlation_id": "7505b0c9-40dd-4735-b8e5-ed790e8cb7e4",
+            "operation": "order_submitted",
+            "status": "pending"
+          },
+          {
+            "timestamp": "2026-11-27T13:02:54.266Z",
+            "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc",
+            "operation": "processing_requested",
+            "sequence": 1
+          },
+          {
+            "timestamp": "2026-11-27T13:02:54.593Z",
+            "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc",
+            "operation": "result_received",
+            "sequence": 1,
+            "message_id": "cc-msg-e1c13474cfcb5cd0a21db8b638064e29"
+          },
+          {
+            "timestamp": "2026-11-27T13:02:55.293Z",
+            "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc",
+            "operation": "result_persisted",
+            "sequence": 1,
+            "value": 13.11,
+            "unit": "g/dL",
+            "result_id": "cc-result-c2bf176a6ab55f65aac7aae08acbde90",
+            "report_id": "cc-report-c2bf176a6ab55f65aac7aae08acbde90"
+          },
+          {
+            "timestamp": "2026-11-27T13:02:55.994Z",
+            "correlation_id": "21ce6aa7-8d1a-4400-99fc-8b93b10aefa4",
+            "operation": "processing_requested",
+            "sequence": 1
+          },
+          {
+            "timestamp": "2026-11-27T13:02:56.107Z",
+            "correlation_id": "21ce6aa7-8d1a-4400-99fc-8b93b10aefa4",
+            "operation": "duplicate_delivery_ignored",
+            "sequence": 1
+          },
+          {
+            "timestamp": "2026-11-27T13:02:56.786Z",
+            "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11",
+            "operation": "processing_requested",
+            "sequence": 2
+          },
+          {
+            "timestamp": "2026-11-27T13:02:56.974Z",
+            "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11",
+            "operation": "result_received",
+            "sequence": 2,
+            "message_id": "cc-msg-3bae58ac0e37546e961f4dae831e32c9"
+          },
+          {
+            "timestamp": "2026-11-27T13:02:57.602Z",
+            "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11",
+            "operation": "result_persisted",
+            "sequence": 2,
+            "value": 13.12,
+            "unit": "g/dL",
+            "result_id": "cc-result-c2bf176a6ab55f65aac7aae08acbde90",
+            "report_id": "cc-report-c2bf176a6ab55f65aac7aae08acbde90"
+          },
+          {
+            "timestamp": "2026-11-27T13:02:58.417Z",
+            "correlation_id": "87d261d4-9ec6-42b1-bd93-8bc4fc93d3fd",
+            "operation": "processing_requested",
+            "sequence": 1
+          },
+          {
+            "timestamp": "2026-11-27T13:02:58.616Z",
+            "correlation_id": "87d261d4-9ec6-42b1-bd93-8bc4fc93d3fd",
+            "operation": "stale_delivery_ignored",
+            "sequence": 1
+          }
+        ]
+      },
+      "lab": {
+        "messages": [
+          {
+            "message": {
+              "patient_id": "cc-b05-patient-1",
+              "idempotency_key": "f76ad830-7fca-49a4-8805-2da4576ef320",
+              "test_code": "CC-SYNTH-HGB",
+              "order_id": "cc-order-c2bf176a6ab55f65aac7aae08acbde90",
+              "result_id": "cc-result-c2bf176a6ab55f65aac7aae08acbde90",
+              "message_sequence": 1,
+              "message_id": "cc-msg-e1c13474cfcb5cd0a21db8b638064e29",
+              "value": 13.11,
+              "unit": "g/dL",
+              "generated_at": "2026-11-27T13:02:54.534Z"
+            },
+            "status": "delivered",
+            "last_error": null
+          },
+          {
+            "message": {
+              "patient_id": "cc-b05-patient-1",
+              "idempotency_key": "f76ad830-7fca-49a4-8805-2da4576ef320",
+              "test_code": "CC-SYNTH-HGB",
+              "order_id": "cc-order-c2bf176a6ab55f65aac7aae08acbde90",
+              "result_id": "cc-result-c2bf176a6ab55f65aac7aae08acbde90",
+              "message_sequence": 2,
+              "message_id": "cc-msg-3bae58ac0e37546e961f4dae831e32c9",
+              "value": 13.12,
+              "unit": "g/dL",
+              "generated_at": "2026-11-27T13:02:56.886Z"
+            },
+            "status": "delivered",
+            "last_error": null
+          }
+        ],
+        "traces": [
+          {
+            "timestamp": "2026-11-27T13:02:54.535Z",
+            "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc",
+            "operation": "lab_generated_or_pending",
+            "message_id": "cc-msg-e1c13474cfcb5cd0a21db8b638064e29",
+            "sequence": 1
+          },
+          {
+            "timestamp": "2026-11-27T13:02:55.306Z",
+            "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc",
+            "operation": "lab_delivery_acknowledged",
+            "outcome": "accepted"
+          },
+          {
+            "timestamp": "2026-11-27T13:02:56.052Z",
+            "correlation_id": "21ce6aa7-8d1a-4400-99fc-8b93b10aefa4",
+            "operation": "lab_cached",
+            "message_id": "cc-msg-e1c13474cfcb5cd0a21db8b638064e29",
+            "sequence": 1
+          },
+          {
+            "timestamp": "2026-11-27T13:02:56.113Z",
+            "correlation_id": "21ce6aa7-8d1a-4400-99fc-8b93b10aefa4",
+            "operation": "lab_delivery_acknowledged",
+            "outcome": "duplicate"
+          },
+          {
+            "timestamp": "2026-11-27T13:02:56.887Z",
+            "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11",
+            "operation": "lab_generated_or_pending",
+            "message_id": "cc-msg-3bae58ac0e37546e961f4dae831e32c9",
+            "sequence": 2
+          },
+          {
+            "timestamp": "2026-11-27T13:02:57.615Z",
+            "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11",
+            "operation": "lab_delivery_acknowledged",
+            "outcome": "accepted"
+          },
+          {
+            "timestamp": "2026-11-27T13:02:58.545Z",
+            "correlation_id": "87d261d4-9ec6-42b1-bd93-8bc4fc93d3fd",
+            "operation": "lab_cached",
+            "message_id": "cc-msg-e1c13474cfcb5cd0a21db8b638064e29",
+            "sequence": 1
+          },
+          {
+            "timestamp": "2026-11-27T13:02:58.623Z",
+            "correlation_id": "87d261d4-9ec6-42b1-bd93-8bc4fc93d3fd",
+            "operation": "lab_delivery_acknowledged",
+            "outcome": "stale"
+          }
+        ]
+      }
+    },
+    "cc-order-f779c1f4ca6b5ffe9b174d523a09d760": {
+      "integration": {
+        "order": {
+          "patient_id": "cc-b05-patient-1",
+          "idempotency_key": "58630d49-086b-4835-b841-a27499f02d10",
+          "test_code": "CC-SYNTH-HGB",
+          "scenario_owner": null,
+          "order_id": "cc-order-f779c1f4ca6b5ffe9b174d523a09d760",
+          "result_id": "cc-result-f779c1f4ca6b5ffe9b174d523a09d760",
+          "report_id": "cc-report-f779c1f4ca6b5ffe9b174d523a09d760",
+          "status": "completed",
+          "latest_sequence": 1,
+          "accepted_sequence": 1,
+          "requested_sequence": 1,
+          "accepted_result": {
+            "patient_id": "cc-b05-patient-1",
+            "idempotency_key": "58630d49-086b-4835-b841-a27499f02d10",
+            "test_code": "CC-SYNTH-HGB",
+            "order_id": "cc-order-f779c1f4ca6b5ffe9b174d523a09d760",
+            "result_id": "cc-result-f779c1f4ca6b5ffe9b174d523a09d760",
+            "message_sequence": 1,
+            "message_id": "cc-msg-9c2e342dacb75bed9c1c0abdcb6ed1c7",
+            "value": 14.71,
+            "unit": "g/dL",
+            "generated_at": "2026-11-27T13:03:02.590Z"
+          },
+          "pending_result": null,
+          "attempts": 2,
+          "last_error": null,
+          "created_at": "2026-11-27T13:03:00.456Z",
+          "updated_at": "2026-11-27T13:03:05.532Z"
+        },
+        "traces": [
+          {
+            "timestamp": "2026-11-27T13:03:00.457Z",
+            "correlation_id": "9c64c509-c6f6-4dc7-a972-f1db6dbbd861",
+            "operation": "order_submitted",
+            "status": "pending"
+          },
+          {
+            "timestamp": "2026-11-27T13:03:02.287Z",
+            "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1",
+            "operation": "processing_requested",
+            "sequence": 1
+          },
+          {
+            "timestamp": "2026-11-27T13:03:02.650Z",
+            "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1",
+            "operation": "result_received",
+            "sequence": 1,
+            "message_id": "cc-msg-9c2e342dacb75bed9c1c0abdcb6ed1c7"
+          },
+          {
+            "timestamp": "2026-11-27T13:03:02.826Z",
+            "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1",
+            "operation": "result_persistence_failed",
+            "reason": "fhir_http_403",
+            "sequence": 1
+          },
+          {
+            "timestamp": "2026-11-27T13:03:02.837Z",
+            "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1",
+            "operation": "processing_failed",
+            "reason": "fhir_http_403"
+          },
+          {
+            "timestamp": "2026-11-27T13:03:04.605Z",
+            "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d",
+            "operation": "processing_requested",
+            "sequence": 1
+          },
+          {
+            "timestamp": "2026-11-27T13:03:04.767Z",
+            "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d",
+            "operation": "result_received",
+            "sequence": 1,
+            "message_id": "cc-msg-9c2e342dacb75bed9c1c0abdcb6ed1c7"
+          },
+          {
+            "timestamp": "2026-11-27T13:03:05.532Z",
+            "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d",
+            "operation": "result_persisted",
+            "sequence": 1,
+            "value": 14.71,
+            "unit": "g/dL",
+            "result_id": "cc-result-f779c1f4ca6b5ffe9b174d523a09d760",
+            "report_id": "cc-report-f779c1f4ca6b5ffe9b174d523a09d760"
+          }
+        ]
+      },
+      "lab": {
+        "messages": [
+          {
+            "message": {
+              "patient_id": "cc-b05-patient-1",
+              "idempotency_key": "58630d49-086b-4835-b841-a27499f02d10",
+              "test_code": "CC-SYNTH-HGB",
+              "order_id": "cc-order-f779c1f4ca6b5ffe9b174d523a09d760",
+              "result_id": "cc-result-f779c1f4ca6b5ffe9b174d523a09d760",
+              "message_sequence": 1,
+              "message_id": "cc-msg-9c2e342dacb75bed9c1c0abdcb6ed1c7",
+              "value": 14.71,
+              "unit": "g/dL",
+              "generated_at": "2026-11-27T13:03:02.590Z"
+            },
+            "status": "delivered",
+            "last_error": null
+          }
+        ],
+        "traces": [
+          {
+            "timestamp": "2026-11-27T13:03:02.590Z",
+            "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1",
+            "operation": "lab_generated_or_pending",
+            "message_id": "cc-msg-9c2e342dacb75bed9c1c0abdcb6ed1c7",
+            "sequence": 1
+          },
+          {
+            "timestamp": "2026-11-27T13:03:02.832Z",
+            "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1",
+            "operation": "lab_delivery_failed",
+            "reason": "gateway_http_503"
+          },
+          {
+            "timestamp": "2026-11-27T13:03:04.712Z",
+            "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d",
+            "operation": "lab_generated_or_pending",
+            "message_id": "cc-msg-9c2e342dacb75bed9c1c0abdcb6ed1c7",
+            "sequence": 1
+          },
+          {
+            "timestamp": "2026-11-27T13:03:05.541Z",
+            "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d",
+            "operation": "lab_delivery_acknowledged",
+            "outcome": "accepted"
+          }
+        ]
+      }
+    },
+    "cc-order-cdde2357d85352828555391b055fc306": {
+      "integration": {
+        "order": {
+          "patient_id": "cc-b05-patient-1",
+          "idempotency_key": "627e6cb3-6469-4b38-aba8-013138ded823",
+          "test_code": "CC-SYNTH-HGB",
+          "scenario_owner": null,
+          "order_id": "cc-order-cdde2357d85352828555391b055fc306",
+          "result_id": "cc-result-cdde2357d85352828555391b055fc306",
+          "report_id": "cc-report-cdde2357d85352828555391b055fc306",
+          "status": "completed",
+          "latest_sequence": 1,
+          "accepted_sequence": 1,
+          "requested_sequence": 1,
+          "accepted_result": {
+            "patient_id": "cc-b05-patient-1",
+            "idempotency_key": "627e6cb3-6469-4b38-aba8-013138ded823",
+            "test_code": "CC-SYNTH-HGB",
+            "order_id": "cc-order-cdde2357d85352828555391b055fc306",
+            "result_id": "cc-result-cdde2357d85352828555391b055fc306",
+            "message_sequence": 1,
+            "message_id": "cc-msg-3ab9f8593f1955bfaec42c8038d7dcd3",
+            "value": 15.81,
+            "unit": "g/dL",
+            "generated_at": "2026-11-27T13:03:17.323Z"
+          },
+          "pending_result": null,
+          "attempts": 1,
+          "last_error": null,
+          "created_at": "2026-11-27T13:03:06.425Z",
+          "updated_at": "2026-11-27T13:03:18.158Z"
+        },
+        "traces": [
+          {
+            "timestamp": "2026-11-27T13:03:06.425Z",
+            "correlation_id": "712bc24d-a714-4b20-af35-661e8bb83e9f",
+            "operation": "order_submitted",
+            "status": "pending"
+          },
+          {
+            "timestamp": "2026-11-27T13:03:17.029Z",
+            "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b",
+            "operation": "processing_requested",
+            "sequence": 1
+          },
+          {
+            "timestamp": "2026-11-27T13:03:17.389Z",
+            "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b",
+            "operation": "result_received",
+            "sequence": 1,
+            "message_id": "cc-msg-3ab9f8593f1955bfaec42c8038d7dcd3"
+          },
+          {
+            "timestamp": "2026-11-27T13:03:18.158Z",
+            "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b",
+            "operation": "result_persisted",
+            "sequence": 1,
+            "value": 15.81,
+            "unit": "g/dL",
+            "result_id": "cc-result-cdde2357d85352828555391b055fc306",
+            "report_id": "cc-report-cdde2357d85352828555391b055fc306"
+          }
+        ]
+      },
+      "lab": {
+        "messages": [
+          {
+            "message": {
+              "patient_id": "cc-b05-patient-1",
+              "idempotency_key": "627e6cb3-6469-4b38-aba8-013138ded823",
+              "test_code": "CC-SYNTH-HGB",
+              "order_id": "cc-order-cdde2357d85352828555391b055fc306",
+              "result_id": "cc-result-cdde2357d85352828555391b055fc306",
+              "message_sequence": 1,
+              "message_id": "cc-msg-3ab9f8593f1955bfaec42c8038d7dcd3",
+              "value": 15.81,
+              "unit": "g/dL",
+              "generated_at": "2026-11-27T13:03:17.323Z"
+            },
+            "status": "delivered",
+            "last_error": null
+          }
+        ],
+        "traces": [
+          {
+            "timestamp": "2026-11-27T13:03:17.323Z",
+            "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b",
+            "operation": "lab_generated_or_pending",
+            "message_id": "cc-msg-3ab9f8593f1955bfaec42c8038d7dcd3",
+            "sequence": 1
+          },
+          {
+            "timestamp": "2026-11-27T13:03:18.171Z",
+            "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b",
+            "operation": "lab_delivery_acknowledged",
+            "outcome": "accepted"
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    "new order complete",
+    "idempotent submission",
+    "duplicate delivery",
+    "newer then stale delivery",
+    "value/unit/patient/order preserved",
+    "integration write denied HTTP 403",
+    "pending lab delivery retained",
+    "permission restored and retry completed",
+    "pending order survives integration restart",
+    "candidate FHIR and workflow state unchanged",
+    "clinician cannot dispatch lab"
+  ],
+  "gateway_decisions": [
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "7505b0c9-40dd-4735-b8e5-ed790e8cb7e4"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "21ce6aa7-8d1a-4400-99fc-8b93b10aefa4"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "21ce6aa7-8d1a-4400-99fc-8b93b10aefa4"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "87d261d4-9ec6-42b1-bd93-8bc4fc93d3fd"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "87d261d4-9ec6-42b1-bd93-8bc4fc93d3fd"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "9c64c509-c6f6-4dc7-a972-f1db6dbbd861"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "712bc24d-a714-4b20-af35-661e8bb83e9f"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST integration.workflow",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST lab.workflow",
+      "target": "lab",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST lab.workflow",
+      "target": "lab",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "21ce6aa7-8d1a-4400-99fc-8b93b10aefa4"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST lab.workflow",
+      "target": "lab",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST lab.workflow",
+      "target": "lab",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "87d261d4-9ec6-42b1-bd93-8bc4fc93d3fd"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST lab.workflow",
+      "target": "lab",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST lab.workflow",
+      "target": "lab",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "gateway_forwarder",
+      "operation": "POST lab.workflow",
+      "target": "lab",
+      "decision": "allow",
+      "reason": "verified_forwarding",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "7505b0c9-40dd-4735-b8e5-ed790e8cb7e4"
+    },
+    {
+      "environment": "demo",
+      "identity": "clinician",
+      "operation": "POST orders.submit",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "7505b0c9-40dd-4735-b8e5-ed790e8cb7e4"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "deny",
+      "reason": "resource_not_found",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "deny",
+      "reason": "resource_not_found",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Observation/{id}",
+      "target": "fhir",
+      "decision": "deny",
+      "reason": "resource_not_found",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/Observation/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/DiagnosticReport/{id}",
+      "target": "fhir",
+      "decision": "deny",
+      "reason": "resource_not_found",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Observation/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/DiagnosticReport/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "lab",
+      "operation": "POST results.deliver",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "POST lab.process",
+      "target": "lab",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "POST orders.process",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "3303b39b-6ccc-4ae1-a698-db600265d9dc"
+    },
+    {
+      "environment": "demo",
+      "identity": "lab",
+      "operation": "POST results.deliver",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "21ce6aa7-8d1a-4400-99fc-8b93b10aefa4"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "POST lab.process",
+      "target": "lab",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "21ce6aa7-8d1a-4400-99fc-8b93b10aefa4"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "POST orders.process",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "21ce6aa7-8d1a-4400-99fc-8b93b10aefa4"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Observation/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/Observation/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/DiagnosticReport/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Observation/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/DiagnosticReport/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "lab",
+      "operation": "POST results.deliver",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "POST lab.process",
+      "target": "lab",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "POST orders.process",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78740e5-7fe0-4ced-8d1b-a445dc9bbf11"
+    },
+    {
+      "environment": "demo",
+      "identity": "lab",
+      "operation": "POST results.deliver",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "87d261d4-9ec6-42b1-bd93-8bc4fc93d3fd"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "POST lab.process",
+      "target": "lab",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "87d261d4-9ec6-42b1-bd93-8bc4fc93d3fd"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "POST orders.process",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "87d261d4-9ec6-42b1-bd93-8bc4fc93d3fd"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "9c64c509-c6f6-4dc7-a972-f1db6dbbd861"
+    },
+    {
+      "environment": "demo",
+      "identity": "clinician",
+      "operation": "POST orders.submit",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "9c64c509-c6f6-4dc7-a972-f1db6dbbd861"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "deny",
+      "reason": "resource_not_found",
+      "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "deny",
+      "reason": "resource_not_found",
+      "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Observation/{id}",
+      "target": "fhir",
+      "decision": "deny",
+      "reason": "resource_not_found",
+      "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/Observation/{id}",
+      "target": "fhir",
+      "decision": "deny",
+      "reason": "policy_denied",
+      "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1"
+    },
+    {
+      "environment": "demo",
+      "identity": "lab",
+      "operation": "POST results.deliver",
+      "target": "integration",
+      "decision": "deny",
+      "reason": "workflow_request_failed",
+      "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "POST lab.process",
+      "target": "lab",
+      "decision": "deny",
+      "reason": "workflow_request_failed",
+      "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "POST orders.process",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "7fc610b2-b324-43e5-92e1-d4bff8c12af1"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Observation/{id}",
+      "target": "fhir",
+      "decision": "deny",
+      "reason": "resource_not_found",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/Observation/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/DiagnosticReport/{id}",
+      "target": "fhir",
+      "decision": "deny",
+      "reason": "resource_not_found",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Observation/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/DiagnosticReport/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "lab",
+      "operation": "POST results.deliver",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "POST lab.process",
+      "target": "lab",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "POST orders.process",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "b78fae47-2367-49b2-9833-5b7f45d1311d"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "712bc24d-a714-4b20-af35-661e8bb83e9f"
+    },
+    {
+      "environment": "demo",
+      "identity": "clinician",
+      "operation": "POST orders.submit",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "712bc24d-a714-4b20-af35-661e8bb83e9f"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "deny",
+      "reason": "resource_not_found",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "deny",
+      "reason": "resource_not_found",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Observation/{id}",
+      "target": "fhir",
+      "decision": "deny",
+      "reason": "resource_not_found",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/Observation/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/DiagnosticReport/{id}",
+      "target": "fhir",
+      "decision": "deny",
+      "reason": "resource_not_found",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Observation/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/DiagnosticReport/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "GET /fhir/Patient/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "PUT /fhir/ServiceRequest/{id}",
+      "target": "fhir",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "lab",
+      "operation": "POST results.deliver",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "POST lab.process",
+      "target": "lab",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    },
+    {
+      "environment": "demo",
+      "identity": "integration",
+      "operation": "POST orders.process",
+      "target": "integration",
+      "decision": "allow",
+      "reason": "permitted",
+      "correlation_id": "cf1a174c-e93a-423b-8e04-036c4f6b238b"
+    }
+  ],
+  "credential_scan": "passed"
+}
